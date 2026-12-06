@@ -140,6 +140,14 @@ input[type=text],input[type=number],input[type=time],select{width:100%;padding:9
 input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212,55,28,.09);}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.aide-champ{font-size:11px;color:var(--gris-txt,#6b7280);margin-top:4px;line-height:1.3;}
+/* Téléphone : listes natives (pas de Tom Select, donc pas de clavier) sur toute la largeur de la carte */
+.erow>select.sel-natif{grid-column:1/3;}
+/* Le texte d'une case se fait défiler au doigt; il n'est jamais coupé par des « … » */
+input[type=text],input[type=number],input:not([type]){text-overflow:clip;overflow-x:auto;touch-action:pan-x pan-y;}
+.btn-photo{display:none;}
+body.web .btn-photo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);color:var(--marine);background:transparent;border-radius:6px;cursor:pointer;}
+.btn-photo input{display:none;}
 
 .wnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 .wnav .wlbl{font-size:14px;font-weight:700;color:var(--marine);}
@@ -811,7 +819,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
     <div class="card">
       <div class="chd"><div><div class="ct">Identification de l'employé</div><div class="cs">Remplissez une fois et sauvegardez — vos informations seront mémorisées pour les prochaines fois.</div></div></div>
       <div class="r2">
-        <div class="fld"><label>Numéro d'employé</label><input type="text" id="emp-num" placeholder="Ex: 123"></div>
+        <div class="fld"><label>Numéro d'employé</label><input type="text" id="emp-num" placeholder="Ex: 123" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
         <div class="fld"><label>Compagnie</label>
           <select id="emp-cie">
             <option value="">— Sélectionner une compagnie —</option>
@@ -833,8 +841,11 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
         <!-- Le bon de travail part sur CHAQUE ligne du Excel (col. 24) : utile seulement
              à l'employé qui travaille presque toujours sur le même projet (ex. ADMIN). -->
         <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon"
-          placeholder="Seulement si presque toujours le même projet (ex. ADMIN)"
-          title="Optionnel. Le bon de travail est inscrit sur toutes vos lignes d'heures : remplissez-le seulement si vous travaillez presque toujours sur le même projet (ex. ADMIN)."></div>
+          placeholder="Optionnel"
+          title="Optionnel. Le bon de travail est inscrit sur toutes vos lignes d'heures : remplissez-le seulement si vous travaillez presque toujours sur le même projet (ex. ADMIN).">
+          <!-- Sous la case plutôt que dans la case : sur un téléphone, un long texte
+               d'aide était coupé et ne se faisait pas défiler (demande de Gabriel, 6 déc 2026). -->
+          <div class="aide-champ">Seulement si presque toujours le même projet (ex. ADMIN)</div></div>
         <div class="fld"><label>Véhicule (no GV)</label><input type="text" id="emp-gv" placeholder="GV-1234" maxlength="12"
           onblur="this.value=normGV(this.value);majVehiculeRegistre();" style="text-transform:uppercase;"></div>
 
@@ -876,7 +887,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           <div class="rk-vgrid">
             <div class="fld"><label>Véhicule</label><input type="text" id="rk-nom" placeholder="Ex: F-150" oninput="rkVeh('nom',this.value)"></div>
             <div class="fld"><label>No GV</label><input type="text" id="rk-gv" placeholder="Ex: GV-123" oninput="rkVeh('gv',this.value)"></div>
-            <div class="fld"><label>Odomètre initial (km)</label><input type="number" id="rk-odo" min="0" step="1" placeholder="Ex: 14250" oninput="rkVeh('odo',this.value)"></div>
+            <div class="fld"><label>Odomètre initial (km)</label><input type="number" inputmode="numeric" id="rk-odo" min="0" step="1" placeholder="Ex: 14250" oninput="rkVeh('odo',this.value)"></div>
             <div class="fld"><label>Date de l'odomètre initial</label><input type="date" id="rk-odod" oninput="rkVeh('odoDate',this.value)"></div>
           </div>
           <div id="rk-releves"></div>
@@ -887,7 +898,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
         <div id="rk-tot"></div>
         <div class="stit">Bilan annuel <span id="rk-an" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);"></span></div>
         <div class="rk-vgrid" style="margin-bottom:12px;">
-          <div class="fld"><label>Odomètre du véhicule en fin d'année (km)</label><input type="number" id="rk-odofin" min="0" step="1" placeholder="Relevé au 31 décembre" oninput="rkOdoFin(this.value)"></div>
+          <div class="fld"><label>Odomètre du véhicule en fin d'année (km)</label><input type="number" inputmode="numeric" id="rk-odofin" min="0" step="1" placeholder="Relevé au 31 décembre" oninput="rkOdoFin(this.value)"></div>
         </div>
         <div id="rk-bilan"></div>
         <button class="rk-vbtn" style="margin-top:12px;" onclick="rkTelechargerPdf()">📄 Rapport annuel du registre (PDF)</button>
@@ -922,7 +933,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           </div>
           <div id="telmont-wrap" style="display:none;margin-top:12px;max-width:240px;">
             <label style="font-size:11px;font-weight:800;color:var(--marine);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:5px;">Montant hebdomadaire ($)</label>
-            <input type="number" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
+            <input type="number" inputmode="decimal" id="tval" min="0" step="0.01" value="15" placeholder="Ex: 15.00"
               style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;">
           </div>
         </div>
@@ -2524,7 +2535,7 @@ async function kmLigne(k,i){
   const comKm=ex?(ex.desc||''):prefixe;
   const html=`<p style="margin-bottom:10px;">Kilomètres parcourus pendant cette plage (${plage}).<br>Ils sont ajoutés au <b>registre KM</b> de la semaine.</p>
     <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kilomètres</label>
-    <input type="number" name="km" min="0" step="0.1" inputmode="decimal" value="${ex?ex.km:''}" style="width:100%;padding:9px 10px;font-size:16px;">
+    <input type="text" name="km" inputmode="decimal" pattern="[0-9]*[.,]?[0-9]*" autocomplete="off" autofocus value="${ex?ex.km:''}" placeholder="Ex: 84" style="width:100%;padding:9px 10px;font-size:16px;">
     <div style="margin-top:10px;display:flex;gap:18px;">
       <label><input type="radio" name="type" value="pro" ${!ex||ex.type!=='perso'?'checked':''}> Professionnel</label>
       <label><input type="radio" name="type" value="perso" ${ex&&ex.type==='perso'?'checked':''}> Personnel</label>
@@ -2743,7 +2754,7 @@ function rFacts(){
         </div>`}
         ${!isKm?`<div class="fld"><label>No facture</label><input type="text" value="${f.noF}" placeholder="INV-2026-001" oninput="upF(${f.id},'noF',this.value)"></div>`:''}
         <div class="fld"><label>${isKm?'Kilomètres':'Montant ($)'}</label>
-          <input type="number" value="${f.mont}" placeholder="${isKm?'120':'0.00'}" step="${isKm?'1':'0.01'}" min="0" oninput="upF(${f.id},'mont',this.value)">
+          <input type="number" inputmode="decimal" value="${f.mont}" placeholder="${isKm?'120':'0.00'}" step="${isKm?'1':'0.01'}" min="0" oninput="upF(${f.id},'mont',this.value)">
         </div>
       </div>
       ${isKm?`
@@ -2777,7 +2788,7 @@ function rFacts(){
           <input type="text" value="${echapHtml(f.four||'')}" placeholder="Ex: Petro-Canada" oninput="upF(${f.id},'four',this.value)">
         </div>
         <div class="fld" style="grid-column:span 2;"><label>Description</label>
-          <input type="text" value="${echapHtml(f.desc||'')}" placeholder="${t?t.court:'Ex: Hôtel — Sherbrooke — 23 juin 2026'}" oninput="upF(${f.id},'desc',this.value)">
+          <input type="text" value="${echapHtml(f.desc||'')}" placeholder="${t?t.court:'Ex: Hôtel Sherbrooke'}" oninput="upF(${f.id},'desc',this.value)">
         </div>
       </div>
       <div class="fact-upload-zone" onclick="document.getElementById('file-${f.id}').click()"
@@ -2788,6 +2799,8 @@ function rFacts(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--marine);flex-shrink:0"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span class="fact-upload-lbl"><span>Glissez ici ou cliquez</span> pour joindre des photos ou des PDF</span>
       </div>
+      <!-- Téléphone : ouvre directement l'appareil photo (capture), sans passer par la galerie -->
+      <label class="btn-photo">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" onchange="ajouterFichiers(${f.id},this.files);this.value='';"></label>
       <div class="fact-file-preview" id="prev-${f.id}"></div>
       <button class="btn-lire" onclick="lireFacture(${f.id})" title="Lire le montant, la date, le fournisseur et le numéro sur la photo ou le PDF joint">🔍 Lire la facture</button>`:''}
       ${f.kmType==='cie'?'<div class="kmnote"><strong>Frais personnels sur véhicule de compagnie</strong> — Cette section vous permet de déclarer les kilomètres parcourus à des fins personnelles avec le véhicule de Gémitech. Ces kilomètres vous seront chargés à 0,30 $/km sur votre prochaine paie.</div>':''}
@@ -3303,7 +3316,7 @@ function rkRender(){
     wrap.innerHTML=liste.map(e=>`
       <div class="rk-row">
         <input type="date" value="${e.date}" onchange="rkUp(${e.id},'date',this.value);rkRender()">
-        <input type="number" min="0" step="0.1" placeholder="km" value="${e.km}" oninput="rkUp(${e.id},'km',this.value)">
+        <input type="number" inputmode="decimal" min="0" step="0.1" placeholder="km" value="${e.km}" oninput="rkUp(${e.id},'km',this.value)">
         <div class="rk-type">
           <label><input type="radio" name="rkt${e.id}" ${e.type==='pro'?'checked':''} onchange="rkUp(${e.id},'type','pro');rkTotaux()"> Pro</label>
           <label><input type="radio" name="rkt${e.id}" ${e.type==='perso'?'checked':''} onchange="rkUp(${e.id},'type','perso');rkTotaux()"> Perso</label>
@@ -4408,9 +4421,15 @@ function chargerSauvegarde(){
 }
 
 // ── Tom Select ────────────────────────────────────────────────────────────────
+// Téléphone (écran tactile, hors Electron) : pas de Tom Select. Sa case de
+// recherche ouvrait le clavier à chaque toucher d'un menu (Compagnie, Métier,
+// Projet, Activité…) et laissait taper du texte dans une liste fermée. La liste
+// native du téléphone s'ouvre sans clavier (demande de Gabriel, 6 déc 2026).
+const TACTILE=!IS_ELECTRON&&!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
 function initTS(){
   document.querySelectorAll('select:not(.ts-hidden-accessible)').forEach(sel=>{
     if(sel.tomselect)return;
+    if(TACTILE){sel.classList.add('sel-natif');return;}
     const oc=sel.getAttribute('onchange')||'';
     // Exclure: Taux (Simple/Demi/Double), select date factures
     if(oc.includes("'taux'"))return;
@@ -4871,6 +4890,8 @@ function dialogue(titre,html,boutons){
       fond.remove();res({valeur:boutons[+b.dataset.i].valeur,choix});
     });
     document.body.appendChild(fond);
+    // Champ marqué autofocus (ex. km de la voiture) : prêt à taper, le pavé numérique s'ouvre
+    const af=fond.querySelector('[autofocus]');if(af)setTimeout(()=>{try{af.focus();}catch(e){}},50);
   });
 }
 
@@ -5215,7 +5236,7 @@ function mnuBord(){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.17.0-beta';
+const APP_VERSION='2.17.1-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

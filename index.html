@@ -35,18 +35,49 @@
   --card-bg:#FFFFFF;--input-bg:#FFFFFF;
 }
 /* ── Mode sombre ── */
+/* Refait le 6 déc 2026 (Gabriel n'aimait pas l'ancien, tout en bleu vif) :
+   fond graphite neutre, en-tête sombre, bleu adouci réservé aux accents.
+   --marine sert à la fois de couleur de texte (titres, étiquettes) et de fond
+   de bouton : en sombre, le texte prend un bleu pâle lisible et les fonds
+   pleins prennent --plein (liste plus bas). */
 body.dark{
-  --marine:#4A6EB5;--marine-mid:#5A7EC5;--marine-lt:#1E2A42;
-  --rouge:#E85A3F;--rouge-lt:#3A2320;
-  --gris-bg:#12161F;--gris-brd:#2C3648;--gris-mid:#7A8699;
-  --blanc:#1A2030;--texte:#D8DEE9;
-  --succes:#3FAF6F;--succes-lt:#1A2E22;
-  --double:#A66FD8;--double-lt:#2A1F38;
-  --facture:#4A9EC8;--facture-lt:#1A2A38;
-  --or:#D8A94A;--accent:#E8A020;
-  --card-bg:#1A2030;--input-bg:#12161F;
-  background:#0D1017;color:var(--texte);
+  --marine:#9DB8E3;--marine-mid:#2C4C7E;--marine-lt:#222833;
+  --plein:#33598F;--plein-hover:#3D67A3;
+  --rouge:#EF6A4F;--rouge-lt:#3A2420;
+  --gris-bg:#121417;--gris-brd:#30353E;--gris-mid:#959DA8;
+  --blanc:#1A1D22;--texte:#E3E6EA;
+  --succes:#4CBF7E;--succes-lt:#18291F;
+  --double:#B78BE6;--double-lt:#2A2135;
+  --facture:#5FB0D8;--facture-lt:#17262F;
+  --or:#E0B45A;--accent:#E8A020;
+  --card-bg:#1A1D22;--input-bg:#121417;
+  background:#0F1114;color:var(--texte);color-scheme:dark;
 }
+body.dark header{background:#16191E;border-bottom:1px solid #262A31;}
+/* Fonds pleins (texte blanc) : bleu moyen, pas le bleu pâle du texte */
+body.dark .bpr,body.dark .bcta,body.dark .btnbal,body.dark .jtot,body.dark .rtbl th,
+body.dark .repas-check.on,body.dark .eperdiem .pd.on,body.dark .btn-km.on,body.dark .lst-vue-btn.active,
+body.dark .kcal-j.choisie,body.dark .kcal-j.envoyee.choisie,body.dark .btn-selsem:hover,body.dark .dbtn.snrm,
+body.dark .jtag-n,body.dark .klist-o.sel,body.dark .tgsw input:checked+.tgsl,body.dark .mnu-item button,body.dark .bk{
+  background:var(--plein);border-color:var(--plein);color:#fff;}
+body.dark .bpr:hover,body.dark .bcta:hover,body.dark .btnbal:hover,body.dark .mnu-item button:hover{background:var(--plein-hover);}
+body.dark .jtot-per,body.dark .pbnq{background:#27466F;}
+body.dark .bh{background:#2A3345;}
+body.dark textarea,body.dark input[type=date],body.dark input[type=password],body.dark input[type=email],body.dark input[type=tel]{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
+body.dark input::placeholder,body.dark textarea::placeholder{color:#6E7681;}
+body.dark .chd{border-bottom-color:var(--gris-brd);}
+/* Textes qui prenaient --marine-mid (un fond, en sombre) : bleu pâle lisible */
+body.dark .wnbtn,body.dark .btnadd,body.dark .bgh{color:var(--marine);}
+body.dark .wnbtn:hover,body.dark .btnadd:hover,body.dark .bgh:hover,body.dark .sem-btn:hover,body.dark .eperdiem .pd:hover{border-color:var(--marine);}
+body.dark .rtx.rtx-bq{border-top-color:var(--marine);}
+/* Fonds blancs écrits en dur dans le thème clair */
+body.dark .ftbtn{background:var(--card-bg);}
+body.dark .ftbtn.tkc{border-color:var(--or);color:var(--or);}
+body.dark .ftbtn.tkc:hover{background:#2B2414;}
+body.dark .trh td{background:#1F2A3B;}
+body.dark .dbtn.wknd{background:#16191D;}
+body.dark .kcal-j.choisie.donnees::after{background:#fff;}
+body.dark input[type=time]{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
 body.dark .card{background:var(--card-bg);border-color:var(--gris-brd);}
 body.dark input[type=text],body.dark input[type=number],body.dark select{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
 body.dark .erow{border-bottom-color:var(--gris-brd);}
@@ -189,6 +220,22 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .lst-ajout{display:flex;gap:6px;margin-top:8px;}
 .lst-ajout input{flex:1;min-width:0;padding:8px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
 .lst-ajout input:first-child{flex:0 0 150px;}
+/* Tutoriel de première ouverture */
+.tuto-overlay{position:fixed;inset:0;z-index:10000;background:rgba(10,14,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;}
+.tuto-carte{position:relative;background:var(--card-bg);color:var(--texte);border-radius:10px;max-width:520px;width:100%;padding:28px 28px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);border-top:4px solid var(--rouge);max-height:calc(100vh - 32px);overflow-y:auto;}
+.tuto-passer{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--gris-mid);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;padding:6px;}
+.tuto-ico{font-size:38px;line-height:1;margin-bottom:10px;}
+.tuto-titre{font-size:19px;font-weight:800;color:var(--marine);margin-bottom:10px;}
+.tuto-txt{font-size:14px;line-height:1.6;}
+.tuto-txt p{margin-bottom:10px;}
+.tuto-txt code{background:var(--gris-bg);padding:1px 5px;border-radius:3px;font-size:13px;}
+.tuto-points{display:flex;justify-content:center;gap:7px;margin:14px 0;}
+.tuto-points span{width:8px;height:8px;border-radius:50%;background:var(--gris-brd);}
+.tuto-points span.on{background:var(--rouge);width:20px;border-radius:4px;}
+.tuto-nav{display:flex;justify-content:space-between;gap:10px;}
+/* Factures: retour en haut de la page */
+.btn-haut{display:block;margin:18px auto 4px;background:none;border:1.5px solid var(--gris-brd);border-radius:20px;padding:9px 20px;font-size:13px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.btn-haut:hover{border-color:var(--marine);background:var(--marine-lt);}
 /* Options > Version: zone de dépôt d'un .asar */
 .ver-depot{border:2px dashed var(--gris-brd);border-radius:4px;padding:16px;text-align:center;font-size:12px;color:var(--gris-mid);margin-bottom:12px;}
 body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine-lt);color:var(--marine);}
@@ -341,7 +388,6 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 .jshd .jsdate{font-size:14px;font-weight:700;color:var(--marine);}
 .btnbal{margin-left:auto;background:var(--marine);color:#fff;border:none;border-radius:3px;padding:6px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.2px;}
 .btnbal:hover{background:var(--marine-mid);}
-body.dark .btnbal{background:var(--marine);}
 .jshd.idim .jsdate{color:var(--double);}
 .bpill{font-size:10px;font-weight:800;letter-spacing:.4px;padding:2px 8px;border-radius:2px;color:#fff;text-transform:uppercase;display:inline-block;}
 .pdbl{background:var(--double);}
@@ -489,11 +535,27 @@ body.dark .btnbal{background:var(--marine);}
 .rk-type{display:flex;gap:10px;font-size:12px;font-weight:700;color:var(--texte);}
 .rk-type label{display:flex;align-items:center;gap:4px;cursor:pointer;}
 .rk-vide{font-size:13px;color:var(--gris-mid);font-style:italic;padding:12px 0;}
+/* Plusieurs véhicules et relevés d'odomètre (2.15) */
+.rk-vbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;}
+.rk-vbar select{padding:8px 10px;font-size:13px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;min-width:200px;}
+.rk-vbtn{background:var(--card-bg);border:1.5px solid var(--gris-brd);border-radius:3px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.rk-vbtn:hover{border-color:var(--marine);}
+.rk-vbtn-del{color:var(--rouge);}
+#rk-releves{margin-top:14px;padding-top:12px;border-top:1px dashed var(--gris-brd);}
+.rk-rels{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.rk-rel{display:flex;align-items:center;gap:8px;background:var(--card-bg);border:1px solid var(--gris-brd);border-radius:4px;padding:4px 4px 4px 10px;font-size:12px;color:var(--texte);}
+.rk-rel .btndel{width:24px;height:24px;font-size:13px;}
+.rk-aide{font-size:12px;color:var(--gris-mid);margin-top:8px;line-height:1.5;}
+.rk-multi .rk-row{grid-template-columns:150px 90px 150px minmax(160px,1fr) minmax(130px,1fr) 150px 34px;}
+.rk-row select.rk-vtrajet{padding:0 8px;height:38px;font-size:12px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rk-vbar #rk-vsel{width:340px!important;max-width:100%;flex:0 1 auto;}
 @media(max-width:900px){
   .rk-row{grid-template-columns:1fr 1fr;gap:8px;background:var(--card-bg);border:1px solid var(--gris-brd);border-radius:6px;padding:12px;margin-bottom:10px;}
   .rk-row>input[type=text]{grid-column:1/3;}
   .rk-row>.rk-type{grid-column:1/3;}
   .rk-row>.btndel{grid-column:1/3;justify-self:end;width:auto;padding:7px 20px;}
+  .rk-multi .rk-row{grid-template-columns:1fr 1fr;}
+  .rk-row>.rk-vtrajet{grid-column:1/3;}
 }
 
 .rev-sem{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--gris-brd);}
@@ -743,7 +805,11 @@ body.dark .btnbal{background:var(--marine);}
         <div class="fld"><label>Métier</label>
           <select id="emp-grp"><option value="L">— Sélectionner un métier —</option></select>
         </div>
-        <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon" placeholder="Optionnel"></div>
+        <!-- Le bon de travail part sur CHAQUE ligne du Excel (col. 24) : utile seulement
+             à l'employé qui travaille presque toujours sur le même projet (ex. ADMIN). -->
+        <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon"
+          placeholder="Seulement si presque toujours le même projet (ex. ADMIN)"
+          title="Optionnel. Le bon de travail est inscrit sur toutes vos lignes d'heures : remplissez-le seulement si vous travaillez presque toujours sur le même projet (ex. ADMIN)."></div>
         <div class="fld"><label>Véhicule (no GV)</label><input type="text" id="emp-gv" placeholder="GV-1234" maxlength="12"
           onblur="this.value=normGV(this.value);majVehiculeRegistre();" style="text-transform:uppercase;"></div>
 
@@ -781,12 +847,14 @@ body.dark .btnbal{background:var(--marine);}
       <div class="tpanel" id="pnk">
         <div class="rk-veh">
           <div class="rk-vtit">Véhicule</div>
+          <div class="rk-vbar" id="rk-vbar"></div>
           <div class="rk-vgrid">
             <div class="fld"><label>Véhicule</label><input type="text" id="rk-nom" placeholder="Ex: F-150" oninput="rkVeh('nom',this.value)"></div>
             <div class="fld"><label>No GV</label><input type="text" id="rk-gv" placeholder="Ex: GV-123" oninput="rkVeh('gv',this.value)"></div>
             <div class="fld"><label>Odomètre initial (km)</label><input type="number" id="rk-odo" min="0" step="1" placeholder="Ex: 14250" oninput="rkVeh('odo',this.value)"></div>
             <div class="fld"><label>Date de l'odomètre initial</label><input type="date" id="rk-odod" oninput="rkVeh('odoDate',this.value)"></div>
           </div>
+          <div id="rk-releves"></div>
         </div>
         <div class="stit">Trajets de la semaine <span id="rk-sem" style="font-weight:600;text-transform:none;letter-spacing:0;color:var(--gris-mid);"></span></div>
         <div id="rk-rows"></div>
@@ -832,6 +900,8 @@ body.dark .btnbal{background:var(--marine);}
               style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--marine);border-radius:3px;">
           </div>
         </div>
+        <!-- Avec plusieurs dépenses, la liste est longue : retour en haut d'un clic -->
+        <button class="btn-haut" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Retour en haut de la page</button>
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="go(1)">Retour</button>
@@ -912,7 +982,6 @@ body.dark .btnbal{background:var(--marine);}
       <button class="mnu-tab" data-tab="registrekm" onclick="mnuTab('registrekm')">Registre KM</button>
       <button class="mnu-tab" data-tab="driversnote" onclick="mnuTab('driversnote')">Driversnote</button>
       <button class="mnu-tab" data-tab="listes" onclick="mnuTab('listes')">Listes</button>
-      <button class="mnu-tab" data-tab="version" onclick="mnuTab('version')">Version</button>
       <button class="mnu-tab" data-tab="copies" onclick="mnuTab('copies')">Sauvegarde</button>
     </div>
     <div class="mnu-body">
@@ -928,6 +997,7 @@ body.dark .btnbal{background:var(--marine);}
         <div id="mnu-user-info" class="mnu-user-card"></div>
         <div class="mnu-actions">
           <button class="btn bgh" onclick="fermerMenu();go(1)">Modifier mon profil</button>
+          <button class="btn bgh" onclick="fermerMenu();tutoOuvrir()">Revoir le tutoriel</button>
           <button class="btn bdanger" onclick="effacerProfil()">Effacer le profil</button>
         </div>
         <div class="mnu-lbl" style="margin-top:22px;">Saisie des heures</div>
@@ -1037,19 +1107,9 @@ body.dark .btnbal{background:var(--marine);}
           </div>
         </div>
       </div>
-      <div class="mnu-sec" id="mnu-version">
-        <div class="mnu-lbl">Version utilisée</div>
-        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
-          Pour ajouter une version, glissez son fichier <strong>.asar</strong> dans la fenêtre de KiloHeure.
-          L'application redémarre sur la version choisie. Toutes les versions utilisent les mêmes données.
-          Dans une version qui n'a pas cet onglet (2.11 et avant), <strong>Ctrl+Maj+V</strong> ouvre ce même choix.
-        </div>
-        <div class="ver-depot" id="ver-depot">Glissez un fichier <strong>.asar</strong> ici</div>
-        <div id="mnu-ver-list"></div>
-        <div class="mnu-actions" style="margin-top:12px;">
-          <button class="btn bgh" onclick="window.kiloheureAPI.versionsOuvrirDossier()">Ouvrir le dossier Versions</button>
-        </div>
-      </div>
+      <!-- Onglet « Version » retiré (6 déc 2026, demande de Gabriel : ne sert plus).
+           Un .asar glissé dans la fenêtre s'installe encore (installerVersionGlissee),
+           et Ctrl+Maj+V du lanceur (main.js) permet toujours de changer de version. -->
       <div class="mnu-sec" id="mnu-hfactures">
         <div class="mnu-lbl">Toutes les factures &amp; remboursements</div>
         <div id="mnu-hf-list"></div>
@@ -2353,13 +2413,19 @@ async function kmLigne(k,i){
   const e=(entr[k]||[])[i];if(!e)return;
   const ex=kmDeLigne(e);
   const plage=(e.deb&&e.fin?e.deb+' à '+e.fin:'heures non saisies')+(e.proj?' · '+echapHtml(normProj(e.proj)):'');
+  // Commentaire du trajet (6 déc 2026, demande de Gabriel) : commence par le
+  // projet de la ligne entre parenthèses, l'employé complète (ex. « (G7274) Aller-retour Coaticook »).
+  const prefixe=e.proj?'('+normProj(e.proj)+') ':'';
+  const comKm=ex?(ex.desc||''):prefixe;
   const html=`<p style="margin-bottom:10px;">Kilomètres parcourus pendant cette plage (${plage}).<br>Ils sont ajoutés au <b>registre KM</b> de la semaine.</p>
     <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Kilomètres</label>
     <input type="number" name="km" min="0" step="0.1" inputmode="decimal" value="${ex?ex.km:''}" style="width:100%;padding:9px 10px;font-size:16px;">
     <div style="margin-top:10px;display:flex;gap:18px;">
       <label><input type="radio" name="type" value="pro" ${!ex||ex.type!=='perso'?'checked':''}> Professionnel</label>
       <label><input type="radio" name="type" value="perso" ${ex&&ex.type==='perso'?'checked':''}> Personnel</label>
-    </div>`;
+    </div>
+    <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 4px;">Commentaire</label>
+    <input type="text" name="com" value="${echapHtml(comKm)}" placeholder="Ex: Aller-retour au chantier" style="width:100%;padding:9px 10px;font-size:15px;">`;
   const btns=[{texte:'Enregistrer',valeur:'ok',principal:true}];
   if(ex)btns.push({texte:'Retirer les km',valeur:'retirer'});
   btns.push({texte:'Annuler',valeur:'non'});
@@ -2370,10 +2436,12 @@ async function kmLigne(k,i){
     const km=parseFloat(String(r.choix.km||'').replace(',','.'));
     if(!(km>0)){alert('Entrez un nombre de kilomètres plus grand que 0.');return;}
     if(!rkActif())rkToggle(true);
-    const desc=[normProj(e.proj),e.deb&&e.fin?e.deb+'-'+e.fin:'',String(e.com||'').trim()].filter(Boolean).join(' — ');
-    if(ex){ex.km=String(km);ex.type=r.choix.type||'pro';ex.date=k;if(!ex.desc)ex.desc=desc;}
+    const com=String(r.choix.com==null?prefixe:r.choix.com).trim();
+    // La plage horaire reste dans la note du trajet, le commentaire est celui de l'employé
+    const note='Ligne d’heures'+(e.deb&&e.fin?' '+e.deb+'-'+e.fin:'');
+    if(ex){ex.km=String(km);ex.type=r.choix.type||'pro';ex.date=k;ex.desc=com;}
     else{const id=Date.now()+Math.floor(Math.random()*1000);
-      registre.entrees.push({id,date:k,km:String(km),type:r.choix.type||'pro',desc,note:'Ligne d’heures'});e.kmId=id;}
+      registre.entrees.push({id,date:k,km:String(km),type:r.choix.type||'pro',desc:com,note,vehId:rkVehCourantId()});e.kmId=id;}
     rkSauver();
   } else return;
   rRows(k);if(rkActif())rkRender();
@@ -2424,8 +2492,9 @@ function normGV(v){
 // Le registre KM manuel reprend le véhicule du profil s'il n'en a pas déjà un
 function majVehiculeRegistre(){
   const v=gv('emp-gv');
-  if(!v||typeof registre==='undefined'||!registre.vehicule||registre.vehicule.gv)return;
-  registre.vehicule.gv=v; rkSauver();
+  if(!v||typeof registre==='undefined'||!registre.vehicule)return;
+  const vc=rkVehCourant(); if(vc.gv)return;
+  vc.gv=v; rkMiroir(); rkSauver();
   const el=document.getElementById('rk-gv'); if(el)el.value=v;
 }
 
@@ -2824,13 +2893,113 @@ async function genererPDF(){
 // Active ou non par employe: celui qui utilise Driversnote n'en a pas besoin.
 const RK_KEY='kiloheure_registre';
 const RK_ACTIF='kiloheure_registre_actif';
-let registre={vehicule:{nom:'',gv:'',odo:'',odoDate:''},annees:{},entrees:[]};
+// Plusieurs véhicules et relevés d'odomètre (6 déc 2026, demande de Gabriel,
+// qui change souvent de véhicule) :
+//  - registre.vehicules = [{id,nom,gv,odo,odoDate,odoFins:{an:km}}], vehCourant = id;
+//  - registre.releves = [{id,vehId,date,odo}] : mises à jour de l'odomètre en
+//    cours d'année → km personnels à ce jour = parcouru − km pro consignés;
+//  - chaque trajet porte vehId (un trajet sans vehId = le 1er véhicule).
+// Les données ne vont que vers l'avant : registre.vehicule (un seul véhicule,
+// avant 2.15) est GARDÉ et tenu égal au véhicule courant, et annees[an].odoFin
+// reste celui du 1er véhicule, pour qu'une version plus ancienne relise tout.
+let registre={vehicule:{nom:'',gv:'',odo:'',odoDate:''},annees:{},entrees:[],vehicules:[],vehCourant:'',releves:[]};
 
 function rkActif(){ return stGet(RK_ACTIF)==='1'; }
 function rkCharger(){
   try{ const d=JSON.parse(stGet(RK_KEY)||'null'); if(d){
-    registre={vehicule:d.vehicule||{nom:'',gv:'',odo:'',odoDate:''},annees:d.annees||{},entrees:d.entrees||[]};
+    registre={...d,vehicule:d.vehicule||{nom:'',gv:'',odo:'',odoDate:''},annees:d.annees||{},entrees:d.entrees||[],
+      vehicules:d.vehicules||[],vehCourant:d.vehCourant||'',releves:d.releves||[]};
   }}catch(e){}
+  rkMigrerVehicules();
+}
+function rkMigrerVehicules(){
+  if(!Array.isArray(registre.vehicules))registre.vehicules=[];
+  if(!registre.vehicules.length)registre.vehicules.push({id:'v1',...registre.vehicule});
+  if(!registre.vehicules.some(v=>v.id===registre.vehCourant))registre.vehCourant=registre.vehicules[0].id;
+  if(!Array.isArray(registre.releves))registre.releves=[];
+}
+const rkVehCourant=()=>{rkMigrerVehicules();return registre.vehicules.find(v=>v.id===registre.vehCourant);};
+const rkVehCourantId=()=>rkVehCourant().id;
+const rkVehDe=e=>(e&&e.vehId)||registre.vehicules[0].id;
+const rkNomVeh=v=>v?([v.nom,v.gv].filter(Boolean).join(' — ')||'Véhicule sans nom'):'';
+// Le 1er véhicule écrit aussi les anciens champs (lus par les versions d'avant)
+function rkMiroir(){
+  const v=rkVehCourant();
+  registre.vehicule={nom:v.nom||'',gv:v.gv||'',odo:v.odo||'',odoDate:v.odoDate||''};
+}
+function rkOdoFinVeh(v,an){
+  if(v.odoFins&&v.odoFins[an]!=null)return v.odoFins[an];
+  return v.id===registre.vehicules[0].id?((registre.annees[an]||{}).odoFin||''):'';
+}
+function rkChoisirVeh(id){ registre.vehCourant=id; rkMiroir(); rkSauver(); rkRender(); }
+async function rkAjouterVeh(){
+  const r=await dialogue('🚗 Ajouter un véhicule',`
+    <p style="margin-bottom:10px;">Le nouveau véhicule devient le véhicule utilisé pour les prochains trajets.
+    Vos trajets déjà inscrits restent sur leur véhicule.</p>
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Véhicule</label>
+    <input type="text" name="nom" placeholder="Ex: F-150 blanc" style="width:100%;padding:9px 10px;font-size:15px;margin-bottom:8px;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">No GV</label>
+    <input type="text" name="gv" placeholder="GV-1234" style="width:100%;padding:9px 10px;font-size:15px;margin-bottom:8px;text-transform:uppercase;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Odomètre à la prise du véhicule (km)</label>
+    <input type="number" name="odo" min="0" step="1" inputmode="numeric" style="width:100%;padding:9px 10px;font-size:15px;margin-bottom:8px;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Date</label>
+    <input type="date" name="odoDate" value="${fmt(new Date())}" style="width:100%;padding:9px 10px;font-size:15px;">`,
+    [{texte:'Ajouter',valeur:'ok',principal:true},{texte:'Annuler',valeur:'non'}]);
+  if(r.valeur!=='ok')return;
+  const c=r.choix||{};
+  if(!String(c.nom||'').trim()&&!String(c.gv||'').trim()){alert('Donnez au moins un nom ou un numéro GV au véhicule.');return;}
+  const id='v'+Date.now();
+  registre.vehicules.push({id,nom:String(c.nom||'').trim(),gv:c.gv?normGV(c.gv):'',odo:String(c.odo||''),odoDate:c.odoDate||''});
+  registre.vehCourant=id; rkMiroir(); rkSauver(); rkRender();
+}
+function rkRetirerVeh(){
+  const v=rkVehCourant();
+  if(registre.vehicules.length<2)return;
+  const n=registre.entrees.filter(e=>rkVehDe(e)===v.id).length+registre.releves.filter(x=>x.vehId===v.id).length;
+  if(n){alert('Ce véhicule a des trajets ou des relevés d\'odomètre : il reste au registre pour garder votre historique.');return;}
+  if(!confirm('Retirer le véhicule « '+rkNomVeh(v)+' » du registre?'))return;
+  const premier=registre.vehicules[0].id===v.id;
+  registre.vehicules=registre.vehicules.filter(x=>x.id!==v.id);
+  // Un trajet sans vehId appartient au 1er véhicule : si le 1er change, on les attache
+  if(premier)registre.entrees.forEach(e=>{if(!e.vehId)e.vehId=registre.vehicules[0].id;});
+  registre.vehCourant=registre.vehicules[0].id; rkMiroir(); rkSauver(); rkRender();
+}
+// Mise à jour de l'odomètre : un relevé daté pour le véhicule courant
+async function rkReleve(){
+  const v=rkVehCourant();
+  const der=rkDernierReleve(v.id);
+  const r=await dialogue('📟 Mettre à jour l\'odomètre',`
+    <p style="margin-bottom:10px;">Lisez l'odomètre de <b>${echapHtml(rkNomVeh(v))}</b>.
+    KiloHeure calcule vos kilomètres personnels jusqu'à aujourd'hui : distance parcourue moins vos trajets professionnels.</p>
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Odomètre (km)</label>
+    <input type="number" name="odo" min="0" step="1" inputmode="numeric" placeholder="${der?'Dernier : '+der.odo:''}" style="width:100%;padding:9px 10px;font-size:16px;margin-bottom:8px;">
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">Date du relevé</label>
+    <input type="date" name="date" value="${fmt(new Date())}" style="width:100%;padding:9px 10px;font-size:15px;">`,
+    [{texte:'Enregistrer',valeur:'ok',principal:true},{texte:'Annuler',valeur:'non'}]);
+  if(r.valeur!=='ok')return;
+  const odo=parseFloat(String(r.choix.odo||'').replace(',','.'));
+  if(!(odo>0)){alert('Entrez la lecture de l\'odomètre.');return;}
+  const base=parseFloat(v.odo);
+  if(base>0&&odo<base){alert('Cette lecture ('+odo+' km) est plus petite que l\'odomètre de départ du véhicule ('+base+' km).');return;}
+  registre.releves.push({id:Date.now()+Math.floor(Math.random()*1000),vehId:v.id,date:r.choix.date||fmt(new Date()),odo:String(Math.round(odo))});
+  rkSauver(); rkRender();
+}
+function rkDelReleve(id){
+  if(!confirm('Retirer ce relevé d\'odomètre?'))return;
+  registre.releves=registre.releves.filter(x=>x.id!==id); rkSauver(); rkRender();
+}
+const rkRelevesVeh=vid=>registre.releves.filter(x=>x.vehId===vid).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(+a.odo)-(+b.odo));
+const rkDernierReleve=vid=>{const l=rkRelevesVeh(vid);return l.length?l[l.length-1]:null;};
+// Km personnels à ce jour, d'après le dernier relevé : (relevé − odomètre de départ)
+// − km professionnels consignés pour ce véhicule entre les deux dates.
+function rkPersoAJour(v){
+  const der=rkDernierReleve(v.id), base=parseFloat(v.odo);
+  if(!der||!(base>=0)||isNaN(base))return null;
+  const parcouru=parseFloat(der.odo)-base;
+  const ent=registre.entrees.filter(e=>rkVehDe(e)===v.id&&String(e.date)<=der.date&&(!v.odoDate||String(e.date)>=v.odoDate));
+  const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  const persoConsigne=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  return {der,parcouru,pro,perso:parcouru-pro,persoConsigne};
 }
 function rkSauver(){ stSet(RK_KEY,JSON.stringify(registre)); rkEcrireFichier(); }
 
@@ -2843,17 +3012,26 @@ function rkSemaineDe(dateStr){
 function rkEntreesSemaine(wk){ return registre.entrees.filter(e=>rkSemaineDe(e.date)===wk); }
 function rkAnneeDe(dateStr){ return String(dateStr).slice(0,4); }
 
-function rkVeh(champ,val){ registre.vehicule[champ]=val; rkSauver(); rkBilan(); }
+function rkVeh(champ,val){
+  const v=rkVehCourant(); v[champ]=val; rkMiroir(); rkSauver(); rkBilan();
+  if(registre.vehicules.length>1&&(champ==='nom'||champ==='gv'))rkRenderVehicules();
+}
 function rkOdoFin(val){
   const an=String(getDim(offS).getFullYear());
-  if(!registre.annees[an])registre.annees[an]={};
-  registre.annees[an].odoFin=val; rkSauver(); rkBilan();
+  const v=rkVehCourant();
+  if(!v.odoFins)v.odoFins={};
+  v.odoFins[an]=val;
+  if(v.id===registre.vehicules[0].id){
+    if(!registre.annees[an])registre.annees[an]={};
+    registre.annees[an].odoFin=val;
+  }
+  rkSauver(); rkBilan();
 }
 function rkAdd(){
   const dim=getDim(offS);
   const def=jours.length?jours[0].key:fmt(dim);
   registre.entrees.push({id:Date.now()+Math.floor(Math.random()*1000),
-    date:def,km:'',type:'pro',desc:'',note:''});
+    date:def,km:'',type:'pro',desc:'',note:'',vehId:rkVehCourantId()});
   rkSauver(); rkRender();
 }
 function rkUp(id,champ,val){
@@ -2870,12 +3048,15 @@ function rkDel(id){
 function rkRender(){
   const wrap=document.getElementById('rk-rows');
   if(!wrap)return;
-  // Champs vehicule
-  const v=registre.vehicule;
-  const set=(id,val)=>{const el=document.getElementById(id);if(el&&el.value!==val)el.value=val||'';};
+  // Champs du véhicule courant
+  const v=rkVehCourant();
+  const set=(id,val)=>{const el=document.getElementById(id);if(el&&el.value!==(val||''))el.value=val||'';};
   set('rk-nom',v.nom); set('rk-gv',v.gv); set('rk-odo',v.odo); set('rk-odod',v.odoDate);
   const an=String(getDim(offS).getFullYear());
-  set('rk-odofin',(registre.annees[an]||{}).odoFin);
+  set('rk-odofin',rkOdoFinVeh(v,an));
+  rkRenderVehicules(); rkRenderReleves();
+  const plusieurs=registre.vehicules.length>1;
+  const optsVeh=sel=>registre.vehicules.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${echapHtml(rkNomVeh(x))}</option>`).join('');
   const sem=document.getElementById('rk-sem'); if(sem)sem.textContent='\u2014 '+libSemaine();
   const el=document.getElementById('rk-an'); if(el)el.textContent='\u2014 '+an;
 
@@ -2894,10 +3075,40 @@ function rkRender(){
         </div>
         <input type="text" placeholder="Raison / Description / No job" value="${(e.desc||'').replace(/"/g,'&quot;')}" oninput="rkUp(${e.id},'desc',this.value)">
         <input type="text" placeholder="Note (optionnel)" value="${(e.note||'').replace(/"/g,'&quot;')}" oninput="rkUp(${e.id},'note',this.value)">
+        ${plusieurs?`<select class="rk-vtrajet" title="V\u00e9hicule du trajet" onchange="rkUp(${e.id},'vehId',this.value)">${optsVeh(rkVehDe(e))}</select>`:''}
         <button class="btndel" onclick="rkDel(${e.id})" title="Supprimer">\u00d7</button>
       </div>`).join('');
   }
+  wrap.classList.toggle('rk-multi',plusieurs);
   rkTotaux(); rkBilan();
+}
+// Barre des v\u00e9hicules : le menu n'appara\u00eet qu'\u00e0 partir de deux v\u00e9hicules
+function rkRenderVehicules(){
+  const el=document.getElementById('rk-vbar'); if(!el)return;
+  const plusieurs=registre.vehicules.length>1;
+  el.innerHTML=(plusieurs?`<select id="rk-vsel" onchange="rkChoisirVeh(this.value)" title="V\u00e9hicule affich\u00e9 et utilis\u00e9 pour les nouveaux trajets">
+      ${registre.vehicules.map(x=>`<option value="${x.id}" ${x.id===registre.vehCourant?'selected':''}>${echapHtml(rkNomVeh(x))}</option>`).join('')}</select>`:'')+
+    `<button class="rk-vbtn" onclick="rkAjouterVeh()">+ Ajouter un v\u00e9hicule</button>`+
+    (plusieurs?`<button class="rk-vbtn rk-vbtn-del" onclick="rkRetirerVeh()">Retirer ce v\u00e9hicule</button>`:'');
+}
+// Relev\u00e9s d'odom\u00e8tre du v\u00e9hicule courant et km personnels \u00e0 ce jour
+function rkRenderReleves(){
+  const el=document.getElementById('rk-releves'); if(!el)return;
+  const v=rkVehCourant(), l=rkRelevesVeh(v.id), a=rkPersoAJour(v);
+  const lst=l.slice(-5).reverse().map(x=>`<div class="rk-rel"><span>${x.date}</span><strong>${Number(x.odo).toLocaleString('fr-CA')} km</strong>
+      <button class="btndel" onclick="rkDelReleve(${x.id})" title="Retirer ce relev\u00e9">\u00d7</button></div>`).join('');
+  let ajour='';
+  if(a)ajour=`<div class="recap-taux" style="margin-top:10px;">
+      <div class="rtx rtx-bq"><div class="rtx-val">${a.parcouru.toFixed(0)}</div><div class="rtx-lbl">parcouru depuis ${v.odoDate||'le d\u00e9part'}</div></div>
+      <div class="rtx"><div class="rtx-val">${a.pro.toFixed(1)}</div><div class="rtx-lbl">km professionnels consign\u00e9s</div></div>
+      <div class="rtx rtx-dbl"><div class="rtx-val">${a.perso.toFixed(1)}</div><div class="rtx-lbl">km personnels au ${a.der.date}</div></div>
+    </div>
+    <div class="rk-aide">Personnels = odom\u00e8tre (${Number(a.der.odo).toLocaleString('fr-CA')}) \u2212 d\u00e9part (${Number(v.odo).toLocaleString('fr-CA')}) \u2212 trajets professionnels.
+      ${a.persoConsigne?`Trajets personnels inscrits au registre : ${a.persoConsigne.toFixed(1)} km.`:''}</div>`;
+  else if(l.length)ajour=`<div class="rk-aide">Entrez l'odom\u00e8tre initial du v\u00e9hicule pour calculer vos km personnels \u00e0 ce jour.</div>`;
+  else ajour=`<div class="rk-aide">Mettez l'odom\u00e8tre \u00e0 jour de temps en temps : KiloHeure calcule vos km personnels jusqu'\u00e0 ce jour.</div>`;
+  el.innerHTML=`<div class="rk-relhd"><button class="rk-vbtn" onclick="rkReleve()">\ud83d\udcdf Mettre \u00e0 jour l'odom\u00e8tre</button></div>
+    ${lst?`<div class="rk-rels">${lst}</div>`:''}${ajour}`;
 }
 
 function rkTotaux(){
@@ -2918,11 +3129,13 @@ function rkTotaux(){
 function rkBilan(){
   const el=document.getElementById('rk-bilan'); if(!el)return;
   const an=String(getDim(offS).getFullYear());
-  const anEnt=registre.entrees.filter(e=>rkAnneeDe(e.date)===an);
+  // Avec plusieurs véhicules, le bilan est celui du véhicule affiché
+  const v=rkVehCourant(), plusieurs=registre.vehicules.length>1;
+  const anEnt=registre.entrees.filter(e=>rkAnneeDe(e.date)===an&&(!plusieurs||rkVehDe(e)===v.id));
   const pro=anEnt.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
   const perso=anEnt.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
-  const odoI=parseFloat(registre.vehicule.odo)||0;
-  const odoF=parseFloat((registre.annees[an]||{}).odoFin)||0;
+  const odoI=parseFloat(v.odo)||0;
+  const odoF=parseFloat(rkOdoFinVeh(v,an))||0;
   const parcouru=(odoF&&odoI)?odoF-odoI:0;
   const ecart=parcouru?parcouru-(pro+perso):0;
   el.innerHTML=`<div class="recap-taux">
@@ -2937,13 +3150,20 @@ function rkBilan(){
 }
 
 // CSV du registre, calque sur le gabarit Gemitech (separateur point-virgule)
+// Un seul véhicule : exactement le même fichier qu'avant. Plusieurs véhicules :
+// une section par véhicule qui a des trajets cette année, l'une sous l'autre.
 function rkCsv(annee){
-  const v=registre.vehicule;
-  const ent=registre.entrees.filter(e=>rkAnneeDe(e.date)===annee)
+  rkMigrerVehicules();
+  if(registre.vehicules.length<2)return rkCsvVeh(annee,registre.vehicules[0],registre.entrees);
+  const avec=registre.vehicules.filter(v=>registre.entrees.some(e=>rkVehDe(e)===v.id&&rkAnneeDe(e.date)===annee));
+  return (avec.length?avec:[rkVehCourant()]).map(v=>rkCsvVeh(annee,v,registre.entrees.filter(e=>rkVehDe(e)===v.id))).join('\r\n\r\n');
+}
+function rkCsvVeh(annee,v,entrees){
+  const ent=entrees.filter(e=>rkAnneeDe(e.date)===annee)
     .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
   const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
   const perso=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
-  const odoF=(registre.annees[annee]||{}).odoFin||'';
+  const odoF=rkOdoFinVeh(v,annee)||'';
   const q=s=>'"'+String(s==null?'':s).replace(/"/g,'""')+'"';
   const L=[];
   L.push(['Registre kilometrage '+(v.nom||''),'',v.gv||'','',''].map(q).join(';'));
@@ -2986,6 +3206,76 @@ function rkToggle(on){
   stSet(RK_ACTIF,on?'1':'0');
   rkMajVisibilite();
 }
+
+// ══ TUTORIEL (6 déc 2026, demande de Gabriel) ════════════════════════════════
+// Montré une fois, à la première ouverture, puis offert dans Options > Utilisateur.
+// Des cartes simples plutôt qu'un pointage sur les vrais boutons : rien à casser
+// quand la page change, et ça se lit aussi bien sur le téléphone.
+const TUTO_KEY='kiloheure_tutoriel_vu';
+function tutoEtapes(){
+  const tel=!IS_ELECTRON;
+  return [
+    {ico:'👋',titre:'Bienvenue dans KiloHeure',html:`<p>Vous saisissez vos <b>heures</b>, vos <b>primes</b> et vos <b>factures</b> de la semaine.
+      Un seul bouton prépare ensuite le courriel à la paie, avec le fichier Excel pour Maestro et le PDF de vos factures.</p>
+      <p>Ce petit guide prend une minute. Vous pourrez le revoir dans ⚙ Options &gt; Utilisateur.</p>`},
+    {ico:'🪪',titre:'1. Identification',html:`<p>Remplissez votre <b>numéro d'employé</b>, votre <b>compagnie</b>, votre nom et votre <b>métier</b>,
+      puis cliquez <b>Sauvegarder mon profil</b> : vous n'aurez plus à le refaire.</p>
+      <p>Le <b>bon de travail</b> s'inscrit sur toutes vos lignes : laissez-le vide, sauf si vous travaillez presque toujours sur le même projet (ex. ADMIN).</p>`},
+    {ico:'🕒',titre:'2. Vos heures',html:`<p>La semaine va du <b>dimanche au samedi</b>. Changez de semaine avec ◀ ▶ ou en cliquant sur les dates (calendrier).</p>
+      <p>Pour chaque journée : <b>+ Ajouter une ligne</b>, puis l'activité, le numéro de projet, le début et la fin.
+      Vous pouvez taper <code>745</code> ou <code>7:45</code>. Le samedi et le dimanche sont en taux Double.</p>
+      <p><b>Balancer</b> met les 8 premières heures de la journée en Simple et le reste en Demi.</p>`},
+    {ico:'🍽️',titre:'3. Repas et kilomètres',html:`<p>Sous une ligne de chantier, les boutons <b>Déjeuner, Dîner, Souper, Éloignement</b> ajoutent la prime sur le projet de la ligne.
+      Cochez les trois repas : ils deviennent « Journée complète ».</p>
+      <p>L'icône <b>🚗</b> au bout de la ligne inscrit les kilomètres de la plage au registre KM, avec un commentaire qui commence par le projet.</p>`},
+    {ico:'🧾',titre:'4. Factures et remboursements',html:`<p>Onglet <b>Factures &amp; Remboursements</b> : ajoutez une dépense, choisissez son <b>type</b>, le projet et le montant,
+      puis joignez la <b>photo de la facture</b>${tel?' (appareil photo du téléphone)':' (glissez-la sur la carte)'}.</p>
+      <p>Le remboursement de cellulaire se coche en bas de l'onglet, une fois par semaine.</p>`},
+    {ico:'✉️',titre:'5. Révision et envoi',html:`<p>À l'étape <b>Révision &amp; Export</b>, vérifiez le tableau, puis <b>Préparer le courriel pour la paie</b>.</p>
+      <p>${tel?'Le menu <b>Partager</b> du téléphone s\'ouvre : choisissez Outlook (ou Gmail), les pièces jointes sont déjà là.':'Un courriel Outlook s\'ouvre avec les pièces jointes : relisez-le et envoyez-le.'}
+      Une semaine envoyée se verrouille, pour éviter de la modifier par erreur.</p>`},
+    {ico:'💾',titre:'6. Vos données',html:tel
+      ?`<p>Vos données restent <b>sur ce téléphone</b>. Faites de temps en temps <b>⚙ Options &gt; Sauvegarde &gt; Sauvegarder mes données</b> :
+        un seul fichier contient tout, photos comprises, et se rouvre sur un autre téléphone ou sur l'ordinateur.</p>`
+      :`<p>Vos données restent <b>sur cet ordinateur</b>, dans le dossier Donnees, et une copie de secours est faite chaque jour.
+        <b>⚙ Options &gt; Sauvegarde</b> permet aussi de les envoyer sur votre téléphone.</p>`,
+      fin:`<p>Dans <b>⚙ Options</b> : mode sombre, listes de projets et d'activités, registre de kilométrage. Bonne semaine!</p>`},
+  ];
+}
+let __tutoI=0;
+function tutoOuvrir(){
+  document.getElementById('tuto-overlay')?.remove();
+  __tutoI=0;
+  const o=document.createElement('div');
+  o.id='tuto-overlay';o.className='tuto-overlay';
+  o.innerHTML='<div class="tuto-carte" role="dialog" aria-modal="true" aria-labelledby="tuto-titre"></div>';
+  document.body.appendChild(o);
+  tutoRendre();
+}
+function tutoRendre(){
+  const c=document.querySelector('#tuto-overlay .tuto-carte'); if(!c)return;
+  const E=tutoEtapes(), n=E.length, e=E[__tutoI], der=__tutoI===n-1;
+  c.innerHTML=`<button class="tuto-passer" onclick="tutoFermer()">Passer</button>
+    <div class="tuto-ico">${e.ico}</div>
+    <div class="tuto-titre" id="tuto-titre">${e.titre}</div>
+    <div class="tuto-txt">${e.html}${e.fin||''}</div>
+    <div class="tuto-points">${E.map((_,i)=>`<span class="${i===__tutoI?'on':''}"></span>`).join('')}</div>
+    <div class="tuto-nav">
+      <button class="btn bgh" onclick="tutoAller(-1)" ${__tutoI?'':'style="visibility:hidden"'}>◀ Précédent</button>
+      <button class="btn bpr" onclick="${der?'tutoFermer()':'tutoAller(1)'}">${der?'Commencer':'Suivant ▶'}</button>
+    </div>`;
+}
+function tutoAller(d){ __tutoI=Math.max(0,Math.min(tutoEtapes().length-1,__tutoI+d)); tutoRendre(); }
+function tutoFermer(){
+  document.getElementById('tuto-overlay')?.remove();
+  stSet(TUTO_KEY,String(Date.now()));
+}
+document.addEventListener('keydown',ev=>{
+  if(!document.getElementById('tuto-overlay'))return;
+  if(ev.key==='Escape')tutoFermer();
+  else if(ev.key==='ArrowRight')tutoAller(1);
+  else if(ev.key==='ArrowLeft')tutoAller(-1);
+});
 
 // ══ DRIVERSNOTE ══════════════════════════════════════════════════════════════
 const DN_KEY='driversnote_api_key';
@@ -4190,6 +4480,10 @@ function fusionnerSauvegarde(localStore,doc,choix){
       const vus=new Set((rl.entrees||[]).map(e=>JSON.stringify(e)));
       (rf.entrees||[]).forEach(e=>{if(!vus.has(JSON.stringify(e)))(rl.entrees=rl.entrees||[]).push(e);});
       rl.annees={...(rf.annees||{}),...(rl.annees||{})};
+      // Véhicules et relevés d'odomètre (2.15) : réunis par id, ceux de l'appareil gagnent
+      const unir=(a,b)=>{const ids=new Set((a||[]).map(x=>String(x.id)));return [...(a||[]),...(b||[]).filter(x=>!ids.has(String(x.id)))];};
+      if(rf.vehicules||rl.vehicules)rl.vehicules=unir(rl.vehicules,rf.vehicules);
+      if(rf.releves||rl.releves)rl.releves=unir(rl.releves,rf.releves);
       store[RK_KEY]=JSON.stringify(rl);
     }
   }catch(e){}
@@ -4304,6 +4598,7 @@ async function restaurerCopie(nom){
 // ── Options > Version: passer d'une version à une autre (voir main.js) ──
 async function mnuVersions(){
   const el=document.getElementById('mnu-ver-list');
+  if(!el)return; // onglet Version retiré (6 déc 2026)
   if(!IS_ELECTRON||!window.kiloheureAPI.versionsListe){el.innerHTML='<div class="mnu-vide">Disponible dans la version Desktop seulement.</div>';return;}
   let r;
   try{r=await window.kiloheureAPI.versionsListe();}catch(e){el.innerHTML='<div class="mnu-vide">Liste des versions indisponible.</div>';return;}
@@ -4447,7 +4742,7 @@ function ouvrirSemaine(wk){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.15.0-beta';
+const APP_VERSION='2.16.0-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){
@@ -4504,6 +4799,8 @@ window.addEventListener('load',async()=>{
       navigator.serviceWorker.register('./sw.js').catch(()=>{});
   }
   rkMajVisibilite();
+  // Tutoriel à la toute première ouverture (une seule fois; Options > Utilisateur pour le revoir)
+  if(!stGet(TUTO_KEY))setTimeout(()=>tutoOuvrir(),500);
   // Sauvegarde automatique: toutes les 3 s si quelque chose a change, et a la fermeture
   setInterval(autoSave,3000);
   window.addEventListener('beforeunload',sauverAvantFermeture);

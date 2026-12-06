@@ -1,7 +1,7 @@
 // KiloHeure — service worker, canal test (généré par scripts/construire-mobile.ps1, ne pas modifier à la main)
-// Version 2.16.0-beta : changer de version renouvelle toute la copie hors ligne.
+// Version 2.17.0-beta : changer de version renouvelle toute la copie hors ligne.
 // Préfixe « khtest- » : chaque canal n'efface que ses propres copies.
-const CACHE = 'khtest-2.16.0-beta';
+const CACHE = 'khtest-2.17.0-beta';
 const FICHIERS = [
   './',
   './index.html',
@@ -10,9 +10,14 @@ const FICHIERS = [
   './icon-512.png',
   './icon-maskable.png',
   './apple-touch-icon.png',
+  './vendor/fra.traineddata.gz',
   './vendor/jspdf.umd.min.js',
   './vendor/pdf.min.js',
   './vendor/pdf.worker.min.js',
+  './vendor/tesseract-core-simd-lstm.wasm.js',
+  './vendor/tesseract-LICENSE.md',
+  './vendor/tesseract-worker.min.js',
+  './vendor/tesseract.min.js',
   './vendor/tom-select.complete.min.js',
   './vendor/tom-select.min.css',
   './vendor/xlsx.full.min.js'

@@ -220,6 +220,31 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .lst-ajout{display:flex;gap:6px;margin-top:8px;}
 .lst-ajout input{flex:1;min-width:0;padding:8px 10px;font-size:13px;border:1.5px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
 .lst-ajout input:first-child{flex:0 0 150px;}
+/* Factures : lecture automatique */
+.btn-lire{margin-top:8px;background:var(--card-bg);border:1.5px solid var(--marine);border-radius:3px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--marine);cursor:pointer;font-family:inherit;}
+.btn-lire:disabled{opacity:.6;cursor:wait;}
+/* Options : recherche et tableau de bord */
+.rech-item{cursor:pointer;}
+.rech-item:hover{border-color:var(--marine);}
+.rech-type{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:2px 6px;border-radius:3px;background:var(--marine-lt);color:var(--marine);margin-right:4px;}
+.rech-facture{background:var(--facture-lt);color:var(--facture);}
+.rech-trajet,.rech-km{background:var(--succes-lt);color:var(--succes);}
+.bord-tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.bord-sec{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--marine);margin:18px 0 8px;}
+.bord-note{font-size:11px;color:var(--gris-mid);margin-top:8px;line-height:1.5;}
+.bord-mois{display:flex;flex-direction:column;gap:4px;}
+.bm-l{display:grid;grid-template-columns:34px 1fr 60px 150px;align-items:center;gap:8px;font-size:12px;}
+.bm-m{font-weight:700;color:var(--gris-mid);text-transform:capitalize;}
+.bm-barre{height:10px;background:var(--gris-bg);border-radius:5px;overflow:hidden;}
+.bm-barre span{display:block;height:100%;background:var(--marine);border-radius:5px;}
+body.dark .bm-barre span{background:var(--plein);}
+.bm-v{text-align:right;font-weight:700;}
+.bm-v2{color:var(--gris-mid);font-size:11px;}
+@media(max-width:600px){.bm-l{grid-template-columns:30px 1fr 54px;}.bm-v2{grid-column:2/4;}}
+/* Révision : vérifications avant l'envoi */
+.rev-verifs{border-left-color:var(--accent)!important;background:#FFF8E7!important;color:#5c4a00!important;margin-bottom:10px;}
+.rev-verifs ul{margin:6px 0 0 18px;font-size:12px;line-height:1.6;}
+body.dark .rev-verifs{background:#2E2614!important;color:#F1DDA8!important;}
 /* Tutoriel de première ouverture */
 .tuto-overlay{position:fixed;inset:0;z-index:10000;background:rgba(10,14,22,.62);display:flex;align-items:center;justify-content:center;padding:16px;}
 .tuto-carte{position:relative;background:var(--card-bg);color:var(--texte);border-radius:10px;max-width:520px;width:100%;padding:28px 28px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);border-top:4px solid var(--rouge);max-height:calc(100vh - 32px);overflow-y:auto;}
@@ -865,6 +890,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           <div class="fld"><label>Odomètre du véhicule en fin d'année (km)</label><input type="number" id="rk-odofin" min="0" step="1" placeholder="Relevé au 31 décembre" oninput="rkOdoFin(this.value)"></div>
         </div>
         <div id="rk-bilan"></div>
+        <button class="rk-vbtn" style="margin-top:12px;" onclick="rkTelechargerPdf()">📄 Rapport annuel du registre (PDF)</button>
       </div>
       <div class="tpanel" id="pnf"
         ondragover="survolFactures(event)" ondragleave="quitterFactures(event)"
@@ -920,6 +946,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
         <button class="btn bgh" onclick="naviguerSemaine(1)">Semaine suivante ▶</button>
       </div>
       <div id="rev-envoi"></div>
+      <div id="rev-verifs"></div>
       <div class="astrip ai" id="rinfo"></div>
       <!-- Récap heures par type de taux -->
       <div class="recap-taux" id="recap-taux"></div>
@@ -979,6 +1006,8 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <button class="mnu-tab" data-tab="user" onclick="mnuTab('user')">Utilisateur</button>
       <button class="mnu-tab" data-tab="hheures" onclick="mnuTab('hheures')">Historique heures</button>
       <button class="mnu-tab" data-tab="hfactures" onclick="mnuTab('hfactures')">Historique factures</button>
+      <button class="mnu-tab" data-tab="recherche" onclick="mnuTab('recherche')">🔎 Recherche</button>
+      <button class="mnu-tab" data-tab="bord" onclick="mnuTab('bord')">Tableau de bord</button>
       <button class="mnu-tab" data-tab="registrekm" onclick="mnuTab('registrekm')">Registre KM</button>
       <button class="mnu-tab" data-tab="driversnote" onclick="mnuTab('driversnote')">Driversnote</button>
       <button class="mnu-tab" data-tab="listes" onclick="mnuTab('listes')">Listes</button>
@@ -1094,6 +1123,14 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           <input type="file" id="sauv-fichier" accept=".kiloheure,.json,application/json" style="display:none" onchange="importerDonnees(this.files[0]);this.value='';">
         </div>
         <div id="sauv-derniere" class="sauv-derniere"></div>
+        <div class="seul-tel">
+          <div class="mnu-lbl" style="margin-top:22px;">Copies faites avant chaque nouvelle version</div>
+          <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+            Quand KiloHeure se met à jour, une copie de vos données est faite sur ce téléphone avant tout changement
+            (3 dernières gardées). Si quelque chose manque après une mise à jour, restaurez la copie.
+          </div>
+          <div id="mnu-copies-web"></div>
+        </div>
         <div id="mnu-copies-electron">
           <div class="mnu-lbl" style="margin-top:22px;">Copies automatiques sur cet ordinateur</div>
           <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
@@ -1110,6 +1147,18 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <!-- Onglet « Version » retiré (6 déc 2026, demande de Gabriel : ne sert plus).
            Un .asar glissé dans la fenêtre s'installe encore (installerVersionGlissee),
            et Ctrl+Maj+V du lanceur (main.js) permet toujours de changer de version. -->
+      <div class="mnu-sec" id="mnu-recherche">
+        <div class="mnu-lbl">Rechercher dans toutes vos semaines</div>
+        <input type="text" id="rech-txt" placeholder="Ex: Petro-Canada, G7274, hôtel, Coaticook…" oninput="rechercher(this.value)"
+          style="width:100%;padding:11px 12px;font-size:14px;border:1.5px solid var(--gris-brd);border-radius:3px;margin-bottom:10px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
+        <div style="font-size:11px;color:var(--gris-mid);margin-bottom:10px;">Heures (projet, activité, commentaire), factures (fournisseur, description, numéro, montant) et trajets du registre KM. Cliquez un résultat pour ouvrir sa semaine.</div>
+        <div id="rech-res"></div>
+      </div>
+      <div class="mnu-sec" id="mnu-bord">
+        <div class="bord-tete"><div class="mnu-lbl" style="margin:0;">Tableau de bord</div>
+          <select id="bord-an" onchange="mnuBord()" style="width:auto;padding:6px 10px;font-size:13px;"></select></div>
+        <div id="bord-contenu"></div>
+      </div>
       <div class="mnu-sec" id="mnu-hfactures">
         <div class="mnu-lbl">Toutes les factures &amp; remboursements</div>
         <div id="mnu-hf-list"></div>
@@ -1165,6 +1214,7 @@ async function idbFaire(mag,mode,action){
 const idbLire=()=>idbFaire(IDB_MAG,'readonly',m=>m.get(IDB_CLE)).catch(()=>null);
 const idbEcrire=obj=>idbFaire(IDB_MAG,'readwrite',m=>m.put(obj,IDB_CLE)).then(()=>true,()=>false);
 function persister(){
+  if(window.__figer)return; // restauration d'une copie en cours (rechargement)
   clearTimeout(__saveTimer);
   __saveTimer=setTimeout(()=>{
     if(IS_ELECTRON)window.kiloheureAPI.saveAll(JSON.stringify(__store)).catch(()=>{});
@@ -1181,6 +1231,61 @@ if(IS_ELECTRON&&window.kiloheureAPI.activerFenetre){
   window.confirm=m=>{const r=_confirm(m);reactiver();return r;};
 }
 
+// ── Copie de sécurité du téléphone avant une nouvelle version (6 déc 2026) ──
+// L'ordinateur copie déjà son fichier (main.js, « avant-version »). Le téléphone,
+// lui, n'avait que la sauvegarde manuelle : si une migration de la nouvelle
+// version tournait mal, l'employé perdait ce qu'il avait saisi depuis.
+// On garde donc, dans la même base IndexedDB (magasin « donnees », autre clé),
+// une copie intégrale du store AVANT toute migration, quand la version change.
+// Les photos (magasin « pieces ») ne sont jamais effacées : pas besoin de les copier.
+// Les 3 dernières copies sont gardées. Options > Sauvegarde permet d'y revenir.
+const VER_KEY='kiloheure_version_derniere', COPIE_PREFIXE='copie-avant-version-';
+async function copieAvantVersionWeb(d){
+  try{
+    const av=d[VER_KEY]||'';
+    if(av===APP_VERSION)return;
+    // Rien à protéger sur un appareil neuf
+    if(Object.keys(d).some(k=>k!==VER_KEY)){
+      const ts=Date.now();
+      await idbFaire(IDB_MAG,'readwrite',m=>m.put({ts,de:av||'version antérieure',vers:APP_VERSION,store:d},COPIE_PREFIXE+ts));
+      const cles=(await idbFaire(IDB_MAG,'readonly',m=>m.getAllKeys())||[]).filter(k=>String(k).startsWith(COPIE_PREFIXE)).sort();
+      for(const k of cles.slice(0,Math.max(0,cles.length-3)))await idbFaire(IDB_MAG,'readwrite',m=>m.delete(k));
+    }
+    __store[VER_KEY]=APP_VERSION;
+    await idbEcrire({...__store});
+  }catch(e){}
+}
+async function copiesAvantVersionWeb(){
+  try{
+    const cles=(await idbFaire(IDB_MAG,'readonly',m=>m.getAllKeys())||[]).filter(k=>String(k).startsWith(COPIE_PREFIXE)).sort().reverse();
+    const out=[];
+    for(const k of cles){const c=await idbFaire(IDB_MAG,'readonly',m=>m.get(k));if(c)out.push({cle:k,ts:c.ts,de:c.de,vers:c.vers});}
+    return out;
+  }catch(e){return [];}
+}
+async function mnuCopiesWeb(){
+  const el=document.getElementById('mnu-copies-web'); if(!el||IS_ELECTRON)return;
+  const l=await copiesAvantVersionWeb();
+  el.innerHTML=l.length?l.map(c=>`<div class="mnu-item"><div class="mi-main">Avant le passage à la ${echapHtml(c.vers)}
+      <div class="mi-sub">${libEnvoi(c.ts)} — vos données en ${echapHtml(c.de)}</div></div>
+      <button onclick="restaurerCopieWeb('${c.cle}')">Restaurer</button></div>`).join('')
+    :'<div class="mnu-vide">Aucune copie pour l\'instant : une copie est faite automatiquement à chaque nouvelle version.</div>';
+}
+async function restaurerCopieWeb(cle){
+  const c=await idbFaire(IDB_MAG,'readonly',m=>m.get(cle)).catch(()=>null);
+  if(!c||!c.store){alert('Copie introuvable.');return;}
+  if(!confirm('Remettre vos données telles qu\'elles étaient le '+libEnvoi(c.ts)+'?\n\nCe que vous avez saisi depuis sera remplacé (l\'état actuel est d\'abord mis de côté dans une copie). Les photos ne sont pas touchées.'))return;
+  const ts=Date.now();
+  await idbFaire(IDB_MAG,'readwrite',m=>m.put({ts,de:'état avant restauration',vers:APP_VERSION,store:{...__store}},COPIE_PREFIXE+ts));
+  // La copie est remise sous la version actuelle : pas de nouvelle copie au redémarrage
+  const s={...c.store,[VER_KEY]:APP_VERSION};
+  // Plus aucune écriture avant le rechargement : la sauvegarde automatique
+  // réécrirait par-dessus la semaine encore en mémoire
+  window.__figer=true; clearTimeout(__saveTimer);
+  __store=s; await idbEcrire(s);
+  location.reload();
+}
+
 function stGet(k){ return __store[k] !== undefined ? __store[k] : null; }
 function stSet(k,v){ __store[k]=String(v); persister(); }
 function stRemove(k){ delete __store[k]; persister(); }
@@ -1190,7 +1295,7 @@ async function stInit(){
     try{ if(window.kiloheureAPI.piecesBase)PIECES_BASE=await window.kiloheureAPI.piecesBase(); }catch(e){}
   } else {
     const d=await idbLire();
-    if(d){ __store=d; }
+    if(d){ __store=d; await copieAvantVersionWeb(d); }
     else {
       // Première ouverture sur ce téléphone: reprendre les données d'une ancienne
       // version mobile (localStorage, même adresse) si elles existent.
@@ -2683,7 +2788,8 @@ function rFacts(){
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--marine);flex-shrink:0"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         <span class="fact-upload-lbl"><span>Glissez ici ou cliquez</span> pour joindre des photos ou des PDF</span>
       </div>
-      <div class="fact-file-preview" id="prev-${f.id}"></div>`:''}
+      <div class="fact-file-preview" id="prev-${f.id}"></div>
+      <button class="btn-lire" onclick="lireFacture(${f.id})" title="Lire le montant, la date, le fournisseur et le numéro sur la photo ou le PDF joint">🔍 Lire la facture</button>`:''}
       ${f.kmType==='cie'?'<div class="kmnote"><strong>Frais personnels sur véhicule de compagnie</strong> — Cette section vous permet de déclarer les kilomètres parcourus à des fins personnelles avec le véhicule de Gémitech. Ces kilomètres vous seront chargés à 0,30 $/km sur votre prochaine paie.</div>':''}
       ${f.kmType==='perso'?'<div class="kmnote"><strong>KM Véhicule personnel</strong> — Vos kilomètres seront transmis à la paie en commentaire pour traitement. Sélectionnez le projet administratif (ADMIN, ADMINMTL, ADMINSHERB) et décrivez votre trajet.</div>':''}`;
     const selDate=card.querySelector('select');if(selDate)selDate.value=f.date;
@@ -2742,7 +2848,12 @@ async function ajouterFichiers(id,files){
           const page=await pdf.getPage(p);const vp=page.getViewport({scale:2.0});
           const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
           await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-          f.fichiers.push(await enregistrerPiece({name:pdf.numPages>1?`${file.name} — page ${p}/${pdf.numPages}`:file.name,type:'image/jpeg',data:cv.toDataURL('image/jpeg',0.92),isPdfPage:true,pdfName:file.name}));
+          // Texte du PDF (s'il en a) : sert à la lecture automatique, sans passer par l'image
+          let texte='';
+          try{texte=(await page.getTextContent()).items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('').slice(0,4000);}catch(e){}
+          const pc=await enregistrerPiece({name:pdf.numPages>1?`${file.name} — page ${p}/${pdf.numPages}`:file.name,type:'image/jpeg',data:cv.toDataURL('image/jpeg',0.92),isPdfPage:true,pdfName:file.name});
+          if(pc&&texte.trim())pc.texte=texte;
+          f.fichiers.push(pc);
         }
       }catch(e){alert(`Impossible de traiter "${file.name}". Essayez avec une image.`);}
     } else {
@@ -2756,7 +2867,131 @@ async function ajouterFichiers(id,files){
   renderPreview(id);majBtnPDF();
   if(refuses.length)alert('Fichier(s) non joint(s) :\n\n'+refuses.join('\n')+
     '\n\nFormats acceptés : photo (JPG, PNG, WEBP, GIF, BMP) ou PDF.\nUne photo HEIC d’iPhone doit d’abord être convertie en JPG.');
+  // Première pièce d'une carte encore vide : proposer la lecture automatique
+  else if(!f.isKm&&!(parseFloat(f.mont)>0)&&(f.fichiers||[]).length&&!window.__sansLectureAuto)lireFacture(id,true);
 }
+// ══ LECTURE AUTOMATIQUE DES FACTURES (6 déc 2026) ════════════════════════════
+// Photo : Tesseract.js (embarqué dans vendor/, hors ligne, français, chargé
+// seulement au premier usage). PDF : son propre texte, lu par pdf.js à l'import
+// (fi.texte), plus fiable qu'une lecture d'image. On PROPOSE montant, date,
+// fournisseur et no de facture; l'employé corrige avant d'appliquer. Rien n'est
+// rempli sans son accord : une lecture peut se tromper (reçu froissé, thermique pâle).
+let __tessPromesse=null;
+function chargerTesseract(){
+  if(window.Tesseract)return Promise.resolve();
+  if(!__tessPromesse)__tessPromesse=new Promise((ok,ko)=>{
+    const s=document.createElement('script');s.src='./vendor/tesseract.min.js';
+    s.onload=ok;s.onerror=()=>{__tessPromesse=null;ko(new Error('Lecteur introuvable'));};
+    document.head.appendChild(s);
+  });
+  return __tessPromesse;
+}
+async function ocrImage(dataUrl){
+  await chargerTesseract();
+  const base=new URL('./vendor/',location.href).href;
+  // workerBlobURL:false : le travailleur est chargé tel quel (fonctionne en file://)
+  const w=await Tesseract.createWorker('fra',1,{workerPath:base+'tesseract-worker.min.js',
+    corePath:base+'tesseract-core-simd-lstm.wasm.js',langPath:base.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',gzip:true});
+  try{return (await w.recognize(dataUrl)).data.text||'';}finally{w.terminate();}
+}
+const FOURNISSEURS_CONNUS=[
+  ['Petro-Canada',/p[eé]tro[\s-]?canada/i],['Esso',/\besso\b/i],['Shell',/\bshell\b/i],['Ultramar',/ultramar/i],
+  ['Couche-Tard',/couche[\s-]?tard|circle\s?k/i],['Irving',/\birving\b/i],['Harnois',/harnois/i],['Sonic',/\bsonic\b/i],
+  ['Crevier',/crevier/i],['Pétro-T',/p[eé]tro[\s-]?t\b/i],['Canadian Tire',/canadian\s?tire/i],['Home Dépôt',/home\s?d[eé]p[oô]t/i],
+  ['Rona',/\brona\b/i],['BMR',/\bbmr\b/i],['Réno-Dépôt',/r[eé]no[\s-]?d[eé]p[oô]t/i],['Costco',/costco/i],['Walmart',/wal[\s-]?mart/i],
+  ['Lowe\'s',/lowe'?s/i],['Princess Auto',/princess\s?auto/i],['NAPA',/\bnapa\b/i],['Lumen',/\blumen\b/i],['Best Western',/best\s?western/i],
+  ['Holiday Inn',/holiday\s?inn/i],['Comfort Inn',/comfort\s?inn/i],['Hampton Inn',/hampton/i],['Tim Hortons',/tim\s?horton/i],
+  ['McDonald\'s',/mc\s?donald/i],['Subway',/subway/i],['Bureau en Gros',/bureau\s?en\s?gros|staples/i],['Dollarama',/dollarama/i],
+  ['Metro',/\bmetro\b/i],['IGA',/\biga\b/i],['Maxi',/\bmaxi\b/i],['Super C',/super\s?c\b/i],['Jean Coutu',/jean\s?coutu/i],['Pharmaprix',/pharmaprix/i],
+];
+const MOIS_TXT={jan:1,janv:1,janvier:1,january:1,feb:2,fev:2,fevr:2,fevrier:2,february:2,mar:3,mars:3,march:3,apr:4,avr:4,avril:4,april:4,
+  mai:5,may:5,jun:6,juin:6,june:6,jul:7,juil:7,juillet:7,july:7,aug:8,aou:8,aout:8,august:8,sep:9,sept:9,septembre:9,september:9,
+  oct:10,octobre:10,october:10,nov:11,novembre:11,november:11,dec:12,decembre:12,december:12};
+function analyserTexteFacture(txt,refKey){
+  const lignes=String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  const montants=l=>[...l.matchAll(/(?<![\d.,])(\d{1,3}(?:[  ]\d{3})+|\d{1,5})\s?[.,]\s?(\d{2})(?![\d%])/g)]
+    .map(m=>parseFloat(m[1].replace(/[  ]/g,'')+'.'+m[2])).filter(v=>v>0&&v<20000);
+  // Montant : la ligne « TOTAL » (pas sous-total ni taxes), sinon « montant / à payer », sinon le plus grand
+  const exclus=/sous|sub|tps|tvq|gst|qst|hst|tax|[eé]conom|rabais|points|change|monnaie|remis/i;
+  let mont=null;
+  for(const re of [/\btotal\b/i,/montant|[àa] payer|amount|balance|grand|d[uû]\b/i]){
+    const c=lignes.filter(l=>re.test(sansAccent(l))&&!exclus.test(sansAccent(l))).flatMap(montants);
+    if(c.length){mont=Math.max(...c);break;}
+  }
+  if(mont==null){const tous=lignes.flatMap(montants);if(tous.length)mont=Math.max(...tous);}
+  // Date : toutes les dates possibles; on garde la plus proche de la semaine affichée
+  const cands=[];
+  const ajD=(y,m,d)=>{y=+y;if(y<100)y+=2000;m=+m;d=+d;if(y>=2020&&y<=2040&&m>=1&&m<=12&&d>=1&&d<=31){const dt=new Date(y,m-1,d);if(dt.getDate()===d)cands.push(fmt(dt));}};
+  const t=sansAccent(lignes.join(' \n '));
+  for(const m of t.matchAll(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/g))ajD(m[1],m[2],m[3]);
+  for(const m of t.matchAll(/\b(\d{1,2})[-/.](\d{1,2})[-/.](20\d{2}|\d{2})\b/g)){ajD(m[3],m[2],m[1]);ajD(m[3],m[1],m[2]);}
+  for(const m of t.matchAll(/\b(\d{1,2})\s*([a-z]{3,9})\.?,?\s*(20\d{2})\b/g))if(MOIS_TXT[m[2]])ajD(m[3],MOIS_TXT[m[2]],m[1]);
+  for(const m of t.matchAll(/\b([a-z]{3,9})\.?\s*(\d{1,2}),?\s*(20\d{2})\b/g))if(MOIS_TXT[m[1]])ajD(m[3],MOIS_TXT[m[1]],m[2]);
+  let date=null;
+  if(cands.length){
+    const ref=new Date((refKey||fmt(new Date()))+'T12:00').getTime();
+    date=[...new Set(cands)].sort((a,b)=>Math.abs(new Date(a+'T12:00')-ref)-Math.abs(new Date(b+'T12:00')-ref))[0];
+  }
+  // Fournisseur : une enseigne connue, sinon la première ligne qui ressemble à un nom
+  let four='';
+  for(const [nom,re] of FOURNISSEURS_CONNUS)if(re.test(lignes.join(' '))){four=nom;break;}
+  if(!four){
+    const l=lignes.slice(0,6).find(x=>/[a-zA-ZÀ-ÿ]{3}/.test(x)&&!/facture|re[çc]u|receipt|invoice|bienvenue|welcome|merci|date|t[ée]l|www|http|\d{3}[\s.-]\d{3}/i.test(x));
+    if(l)four=l.replace(/[^\wÀ-ÿ&' .-]/g,'').trim().slice(0,40);
+  }
+  // No de facture : après « facture / invoice / reçu / transaction / # », doit contenir un chiffre
+  let noF='';
+  for(const l of lignes){
+    const m=l.match(/(?:factur\w*|fact\.?|invoice|inv\.?|re[çc]u|receipt|transaction|trans\.?|#)\s*(?:n[o°º]\.?|num[eé]ro|no)?\s*[:#.]?\s*([A-Z0-9][A-Z0-9-]{2,19})/i);
+    if(m&&/\d/.test(m[1])){noF=m[1];break;}
+  }
+  return {mont,date,four,noF};
+}
+async function lireFacture(id,auto){
+  const f=facts.find(x=>x.id===id);if(!f)return;
+  const pieces=(f.fichiers||[]).slice(0,2);
+  if(!pieces.length){if(!auto)alert('Joignez d\'abord la photo ou le PDF de la facture.');return;}
+  const btn=document.querySelector(`.fcrd[data-fid="${id}"] .btn-lire`);
+  const btnTxt=btn&&btn.textContent;
+  if(btn){btn.disabled=true;btn.textContent='⏳ Lecture de la facture…';}
+  let texte='';
+  try{
+    for(const fi of pieces){
+      if(fi.texte&&fi.texte.trim().length>20){texte+=fi.texte+'\n';continue;}
+      const img=await lireDataPiece(fi);
+      if(img)texte+=await ocrImage(img)+'\n';
+    }
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent=btnTxt;}
+    if(!auto)alert('La lecture automatique n\'a pas fonctionné sur cet appareil.\n\nRemplissez la carte à la main.');
+    return;
+  }
+  if(btn){btn.disabled=false;btn.textContent=btnTxt;}
+  const p=analyserTexteFacture(texte,f.date);
+  if(p.mont==null&&!p.date&&!p.four&&!p.noF){if(!auto)alert('Rien de lisible sur cette pièce. Remplissez la carte à la main.');return;}
+  const horsSem=p.date&&!jours.some(j=>j.key===p.date);
+  const champ=(lbl,nom,val,type='text')=>`<label style="display:block;font-size:12px;font-weight:700;margin:8px 0 3px;">${lbl}</label>
+    <input type="${type}" name="${nom}" value="${echapHtml(val==null?'':String(val))}" ${type==='number'?'step="0.01" min="0"':''} style="width:100%;padding:8px 10px;font-size:15px;">`;
+  const r=await dialogue('🔍 Ce que KiloHeure a lu sur la facture',`
+    <p style="margin-bottom:6px;font-size:13px;">Vérifiez et corrigez au besoin : une lecture automatique peut se tromper.</p>
+    ${champ('Montant total ($)','mont',p.mont!=null?p.mont.toFixed(2):'','number')}
+    ${champ('Date du reçu','date',p.date||'','date')}
+    ${horsSem?`<div style="font-size:12px;color:var(--rouge);margin-top:4px;">Cette date n'est pas dans la semaine affichée : la carte gardera sa date (${f.date}).</div>`:''}
+    ${champ('Fournisseur','four',p.four)}
+    ${champ('No de facture','noF',p.noF)}
+    <details style="margin-top:10px;font-size:11px;"><summary style="cursor:pointer;color:var(--gris-mid);">Texte lu</summary>
+      <pre style="white-space:pre-wrap;max-height:140px;overflow:auto;background:var(--gris-bg);padding:6px;border-radius:3px;">${echapHtml(texte.trim().slice(0,1500))}</pre></details>`,
+    [{texte:'Appliquer',valeur:'ok',principal:true},{texte:'Ignorer',valeur:'non'}]);
+  if(r.valeur!=='ok')return;
+  const c=r.choix||{};
+  const m=parseFloat(String(c.mont||'').replace(',','.'));
+  if(m>0)f.mont=m.toFixed(2);
+  if(c.date&&jours.some(j=>j.key===c.date))f.date=c.date;
+  if(String(c.four||'').trim())f.four=String(c.four).trim();
+  if(String(c.noF||'').trim())f.noF=String(c.noF).trim();
+  rFacts();
+}
+
 // Une photo de téléphone pèse 3 à 8 Mo et tout est gardé dans le fichier de
 // données, réécrit à chaque sauvegarde: on ramène le grand côté à 2200 px,
 // assez pour lire une facture, en JPEG. Les petites images restent intactes.
@@ -3182,6 +3417,83 @@ function rkCsvVeh(annee,v,entrees){
   L.push(['Total personnel',perso.toFixed(1),'km','',''].map(q).join(';'));
   return L.join('\r\n');
 }
+// ── Rapport annuel du registre KM en PDF (6 déc 2026) ──
+// Un document propre pour la paie ou les impôts : véhicule par véhicule, relevés
+// d'odomètre, totaux et tous les trajets. jsPDF, donc identique sur l'ordinateur
+// et le téléphone.
+function rkPdfAnnuel(an){
+  rkMigrerVehicules();
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'pt',format:'letter'});
+  const L=612,H=792,M=40;
+  let y=M;
+  const nom=[gv('emp-prenom'),gv('emp-nom')].filter(Boolean).join(' ')||'Employé';
+  const sautSi=h=>{if(y+h>H-M){doc.addPage();y=M;}};
+  const txt=(t,x,taille=10,coul=[27,42,74],gras=false)=>{doc.setFont('helvetica',gras?'bold':'normal');doc.setFontSize(taille);doc.setTextColor(...coul);doc.text(String(t),x,y);};
+  const km=n=>(parseFloat(n)||0).toLocaleString('fr-CA',{minimumFractionDigits:1,maximumFractionDigits:1});
+  // En-tête
+  doc.setFillColor(27,42,74);doc.rect(0,0,L,64,'F');
+  y=30;txt('Registre de kilométrage — '+an,M,17,[255,255,255],true);
+  y=50;txt(`${nom}${gv('emp-num')?' — No '+gv('emp-num'):''}${gv('emp-cie')?' — '+gv('emp-cie'):''}`,M,10,[205,214,230]);
+  doc.setFillColor(212,55,28);doc.rect(0,64,L,3,'F');
+  y=92;
+  const vehs=registre.vehicules.filter(v=>registre.entrees.some(e=>rkVehDe(e)===v.id&&rkAnneeDe(e.date)===an)||registre.releves.some(r=>r.vehId===v.id&&rkAnneeDe(r.date)===an));
+  const liste=vehs.length?vehs:[rkVehCourant()];
+  let totPro=0,totPerso=0;
+  liste.forEach((v,iv)=>{
+    const ent=registre.entrees.filter(e=>rkVehDe(e)===v.id&&rkAnneeDe(e.date)===an).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+    const pro=ent.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+    const perso=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+    totPro+=pro;totPerso+=perso;
+    const rel=rkRelevesVeh(v.id).filter(r=>rkAnneeDe(r.date)===an);
+    const odoF=parseFloat(rkOdoFinVeh(v,an))||0, odoI=parseFloat(v.odo)||0;
+    const aj=rkPersoAJour(v);
+    sautSi(130);
+    if(iv)y+=10;
+    doc.setFillColor(232,237,245);doc.rect(M,y-14,L-2*M,22,'F');
+    txt('Véhicule : '+rkNomVeh(v),M+8,12,[27,42,74],true);y+=24;
+    txt(`Odomètre initial : ${odoI?odoI.toLocaleString('fr-CA')+' km':'non saisi'}${v.odoDate?' (le '+v.odoDate+')':''}`,M,10);y+=14;
+    if(rel.length){txt('Relevés d\'odomètre : '+rel.map(r=>r.date+' — '+Number(r.odo).toLocaleString('fr-CA')+' km').join(' · '),M,9,[90,100,115]);y+=14;}
+    if(odoF){txt(`Odomètre au 31 décembre : ${odoF.toLocaleString('fr-CA')} km${odoI?' — parcouru : '+(odoF-odoI).toLocaleString('fr-CA')+' km':''}`,M,10);y+=14;}
+    txt(`Professionnel : ${km(pro)} km      Personnel inscrit : ${km(perso)} km      Total : ${km(pro+perso)} km`,M,10,[27,42,74],true);y+=14;
+    if(aj){txt(`Personnel d'après l'odomètre au ${aj.der.date} : ${km(aj.perso)} km (parcouru ${km(aj.parcouru)} − professionnel ${km(aj.pro)})`,M,10,[212,55,28],true);y+=14;}
+    // Tableau des trajets
+    y+=8;
+    const col=[M,M+70,M+130,M+190,M+400];
+    const entete=()=>{doc.setFillColor(27,42,74);doc.rect(M,y-11,L-2*M,16,'F');
+      ['Date','Km','Type','Raison / Description','Note'].forEach((h,i)=>txt(h,col[i]+4,8,[255,255,255],true));y+=16;};
+    sautSi(40);entete();
+    if(!ent.length){txt('Aucun trajet inscrit pour ce véhicule en '+an+'.',M+4,9,[120,130,145]);y+=14;}
+    ent.forEach((e,i)=>{
+      if(y+12>H-M){doc.addPage();y=M;entete();}
+      if(i%2){doc.setFillColor(246,248,251);doc.rect(M,y-9,L-2*M,13,'F');}
+      txt(e.date,col[0]+4,8,[90,100,115]);
+      txt(km(e.km),col[1]+4,8);
+      txt(e.type==='pro'?'Professionnel':'Personnel',col[2]+4,8,e.type==='pro'?[27,42,74]:[106,31,168]);
+      txt(doc.splitTextToSize(String(e.desc||''),205)[0]||'',col[3]+4,8);
+      txt(doc.splitTextToSize(String(e.note||''),130)[0]||'',col[4]+4,8,[120,130,145]);
+      y+=13;
+    });
+  });
+  if(liste.length>1){sautSi(40);y+=12;doc.setDrawColor(27,42,74);doc.line(M,y-10,L-M,y-10);
+    txt(`Tous les véhicules — professionnel : ${km(totPro)} km · personnel inscrit : ${km(totPerso)} km`,M,11,[27,42,74],true);y+=14;}
+  // Pied de page sur chaque page
+  const n=doc.getNumberOfPages();
+  for(let p=1;p<=n;p++){doc.setPage(p);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(136,152,170);
+    doc.text(`KiloHeure — rapport produit le ${fmt(new Date())} — page ${p} de ${n}`,M,H-20);}
+  return doc.output('blob');
+}
+async function rkTelechargerPdf(){
+  const an=String(getDim(offS).getFullYear());
+  if(!registre.entrees.some(e=>rkAnneeDe(e.date)===an)&&!registre.releves.some(r=>rkAnneeDe(r.date)===an)){alert('Aucun trajet ni relevé d\'odomètre en '+an+'.');return;}
+  const nomF=`Registre_KM_annuel_${gv('emp-nom')||'employe'}_${an}.pdf`;
+  const fichier=new File([rkPdfAnnuel(an)],nomF,{type:'application/pdf'});
+  try{
+    if(!IS_ELECTRON&&navigator.canShare&&navigator.canShare({files:[fichier]})){await navigator.share({files:[fichier],title:'Registre KM '+an});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(fichier);a.download=nomF;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
 // Ecrit le fichier de l'annee dans Donnees/Registre_KM/
 let __rkTimer=null;
 function rkEcrireFichier(){
@@ -3414,6 +3726,7 @@ async function preparerCourriel(){
   if(!IS_ELECTRON)return preparerCourrielWeb();
   const de=dernierEnvoi();
   if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi? Les fichiers du premier envoi restent dans les archives.'))return;
+  if(!confirmerVerifs())return;
   const btn=document.getElementById('btn-courriel');
   const btnHtml=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
@@ -3567,6 +3880,7 @@ function pdfRegistreKMWeb(nom){
 async function preparerCourrielWeb(){
   const de=dernierEnvoi();
   if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi?'))return;
+  if(!confirmerVerifs())return;
   const btn=document.getElementById('btn-courriel');
   const btnHtml=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
@@ -3605,10 +3919,59 @@ async function preparerCourrielWeb(){
 }
 
 // ── Résumé ────────────────────────────────────────────────────────────────────
+// ── Vérifications avant l'envoi (6 déc 2026) ─────────────────────────────────
+// Des AVERTISSEMENTS, pas des blocages : la validation de l'export (projet,
+// type de dépense…) reste dans construireClasseur. Ici on attrape ce qui passe
+// l'import Maestro mais qui est probablement une erreur de saisie.
+function minutesDe(hhmm){const[h,m]=String(hhmm).split(':').map(Number);return h*60+m;}
+function projetsDejaUtilises(){
+  const vus=new Set(), wk=weekKey();
+  Object.entries(sems).forEach(([k,s])=>{
+    if(k===wk||!s)return;
+    Object.values(s.entr||{}).forEach(l=>(l||[]).forEach(e=>{if(e.proj)vus.add(normProj(e.proj));}));
+    (s.facts||[]).forEach(f=>{if(f.proj)vus.add(normProj(f.proj));});
+  });
+  return vus;
+}
+function verifsAvantEnvoi(){
+  const av=[];
+  const lib=k=>{const j=jours.find(x=>x.key===k);return j?(JF[new Date(k+'T12:00').getDay()]+' '+k):k;};
+  jours.forEach(j=>{
+    const l=(entr[j.key]||[]).filter(e=>hCalc(e.deb,e.fin));
+    // Plages qui se chevauchent (une plage de nuit finit le lendemain : +24 h)
+    const p=l.map(e=>{const d=minutesDe(e.deb);let f=minutesDe(e.fin);if(f<=d)f+=1440;return{d,f,e};}).sort((a,b)=>a.d-b.d);
+    for(let i=1;i<p.length;i++)if(p[i].d<p[i-1].f)
+      av.push(`${lib(j.key)} : les plages ${p[i-1].e.deb}-${p[i-1].e.fin} et ${p[i].e.deb}-${p[i].e.fin} se chevauchent.`);
+    const tot=l.reduce((s,e)=>s+(hCalc(e.deb,e.fin)||0),0);
+    if(tot>16)av.push(`${lib(j.key)} : ${tot.toFixed(2)} h dans la journée (plus de 16 h).`);
+  });
+  facts.filter(f=>!f.isKm).forEach(f=>{
+    if(!(f.fichiers||[]).length)av.push(`Dépense du ${f.date}${f.four?' ('+f.four+')':''} de ${(parseFloat(f.mont)||0).toFixed(2)} $ : aucune photo de la facture.`);
+  });
+  // Projet G#### jamais vu dans les autres semaines : faute de frappe possible.
+  // Seulement s'il y a un historique, sinon tout serait « nouveau » la 1re semaine.
+  const vus=projetsDejaUtilises();
+  if(vus.size){
+    const nouveaux=new Set();
+    jours.forEach(j=>(entr[j.key]||[]).forEach(e=>{const p=normProj(e.proj);if(hCalc(e.deb,e.fin)&&/^G\d/.test(p)&&!vus.has(p))nouveaux.add(p);}));
+    facts.filter(f=>!f.isKm).forEach(f=>{const p=normProj(f.proj);if(/^G\d/.test(p)&&!vus.has(p))nouveaux.add(p);});
+    nouveaux.forEach(p=>av.push(`Projet ${p} : jamais utilisé dans vos semaines précédentes. Vérifiez le numéro.`));
+  }
+  return av;
+}
+// Avant de préparer le courriel : afficher les avertissements et laisser choisir
+function confirmerVerifs(){
+  const av=verifsAvantEnvoi();
+  if(!av.length)return true;
+  return confirm('Vérifications avant l\'envoi :\n\n• '+av.join('\n• ')+'\n\nEnvoyer quand même?');
+}
+
 function buildRes(){
   const pr=gv('emp-prenom'),nm=gv('emp-nom'),nu=gv('emp-num'),tl=document.getElementById('ttog').checked;
   rSem();
   majApresEnvoi();
+  {const av=verifsAvantEnvoi(),el=document.getElementById('rev-verifs');
+   if(el)el.innerHTML=av.length?`<div class="astrip ai rev-verifs"><strong>À vérifier avant l'envoi (${av.length})</strong><ul>${av.map(a=>'<li>'+echapHtml(a)+'</li>').join('')}</ul></div>`:'';}
   const nbJ=jours.filter(j=>aDesHeures(j.key)).length;
   document.getElementById('rinfo').textContent=`Employ\u00e9 : ${pr} ${nm}  \u2014  No ${nu}  \u2014  ${nbJ} journ\u00e9e(s)  \u2014  ${facts.length} d\u00e9pense(s)`+(tl?'  \u2014  Remboursement cellulaire inclus':'');
   const ri=document.getElementById('rinfo');
@@ -4068,7 +4431,9 @@ function mnuTab(t){
   document.querySelectorAll('.mnu-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   document.querySelectorAll('.mnu-sec').forEach(s=>s.classList.toggle('active',s.id==='mnu-'+t));
   if(t==='version')mnuVersions();
-  if(t==='copies')mnuCopies();
+  if(t==='copies'){mnuCopies();mnuCopiesWeb();}
+  if(t==='bord')mnuBord();
+  if(t==='recherche'){const r=document.getElementById('rech-txt');rechercher(r.value);setTimeout(()=>r.focus(),50);}
   if(t==='listes')lstRendreTout();
 }
 // ── Options > Listes: ce qu'affichent les menus déroulants ──
@@ -4741,8 +5106,116 @@ function ouvrirSemaine(wk){
   go(3);
 }
 
+// ══ RECHERCHE DANS L'HISTORIQUE (6 déc 2026) ═════════════════════════════════
+// Toutes les semaines (sems) + le registre KM. Recherche sans accents ni casse.
+const sansAccent=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function rechercherDonnees(q){
+  const mots=sansAccent(q).split(/\s+/).filter(Boolean);
+  if(!mots.length)return [];
+  stockerSemCourante();
+  const ok=txt=>{const t=sansAccent(txt);return mots.every(m=>t.includes(m));};
+  const res=[];
+  Object.entries(sems).forEach(([wk,s])=>{
+    if(!s)return;
+    Object.entries(s.entr||{}).forEach(([k,l])=>(l||[]).forEach(e=>{
+      const h=hCalc(e.deb,e.fin);
+      const txt=[normProj(e.proj),e.act,e.actLbl,e.com,e.taux].join(' ');
+      if(h&&ok(txt))res.push({wk,date:k,type:'Heures',titre:`${normProj(e.proj)||'—'} · ${e.act||''} · ${e.deb}-${e.fin} (${h.toFixed(2)} h)`,sous:e.com||''});
+    }));
+    (s.facts||[]).forEach(f=>{
+      const m=(parseFloat(f.mont)||0).toFixed(2);
+      const txt=[f.four,f.desc,f.noF,f.prime,normProj(f.proj),f.act,f.justif,m,m.replace('.',','),f.isKm?'km kilometres':'facture depense'].join(' ');
+      if(ok(txt))res.push({wk,date:f.date,type:f.isKm?'KM':'Facture',titre:f.isKm?`${m} km · ${f.desc||''}`:`${f.four||f.prime||'Dépense'} · ${m} $${f.noF?' · #'+f.noF:''}`,sous:[normProj(f.proj),f.desc].filter(Boolean).join(' — ')});
+    });
+  });
+  (registre.entrees||[]).forEach(e=>{
+    const txt=[e.desc,e.note,e.km,e.type==='pro'?'professionnel':'personnel','trajet registre'].join(' ');
+    if(ok(txt))res.push({wk:rkSemaineDe(e.date),date:e.date,type:'Trajet',titre:`${e.km} km ${e.type==='pro'?'pro':'perso'} · ${e.desc||''}`,sous:e.note||''});
+  });
+  return res.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+}
+function rechercher(q){
+  const el=document.getElementById('rech-res'); if(!el)return;
+  if(!String(q||'').trim()){el.innerHTML='';return;}
+  const r=rechercherDonnees(q);
+  if(!r.length){el.innerHTML='<div class="mnu-vide">Aucun résultat.</div>';return;}
+  el.innerHTML=`<div style="font-size:12px;color:var(--gris-mid);margin-bottom:6px;">${r.length} résultat(s)${r.length>150?' — les 150 plus récents':''}</div>`+
+    r.slice(0,150).map(x=>`<div class="mnu-item rech-item" onclick="ouvrirSemaine('${x.wk}')" title="Ouvrir la semaine du ${x.wk}">
+      <div class="mi-main"><span class="rech-type rech-${sansAccent(x.type)}">${x.type}</span> ${x.date} — ${echapHtml(x.titre)}
+        ${x.sous?`<div class="mi-sub">${echapHtml(x.sous)}</div>`:''}</div></div>`).join('');
+}
+
+// ══ TABLEAU DE BORD (6 déc 2026) ═════════════════════════════════════════════
+// Cumuls de l'année, toutes semaines confondues. Les montants de perdiem sont
+// ceux de REPAS_INFO (non confirmés par la paie) : affichés comme estimation.
+const TAUX_KM_PERSO=0.30; // $/km, déjà utilisé pour les km perso en véhicule de compagnie
+function statsAnnee(an){
+  stockerSemCourante();
+  const st={heures:0,simple:0,demi:0,double:0,banque:0,jours:new Set(),repas:{dej:0,din:0,sou:0,jou:0,peloi:0},
+    parMois:Array.from({length:12},()=>({h:0,perdiem:0,dep:0})),depenses:0,nbDep:0,semEnvoyees:0,semAvecHeures:0,kmDnPerso:0,kmDnPro:0};
+  Object.entries(sems).forEach(([wk,s])=>{
+    if(!s)return;
+    let aH=false;
+    Object.entries(s.entr||{}).forEach(([k,l])=>{
+      if(String(k).slice(0,4)!==an)return;
+      const mo=+String(k).slice(5,7)-1;
+      (l||[]).forEach(e=>{
+        const h=hCalc(e.deb,e.fin); if(!h)return;
+        aH=true; st.heures+=h; st.jours.add(k); st.parMois[mo].h+=h;
+        if(e.bq)st.banque+=h; else if(e.taux==='Demi')st.demi+=h; else if(e.taux==='Double')st.double+=h; else st.simple+=h;
+        const r=e.repas||{};
+        ['dej','din','sou','jou','peloi'].forEach(c=>{if(r[c]){st.repas[c]++;st.parMois[mo].perdiem+=REPAS_INFO[c].mont||0;}});
+      });
+    });
+    (s.facts||[]).forEach(f=>{
+      if(f.isKm||String(f.date).slice(0,4)!==an)return;
+      const m=parseFloat(f.mont)||0; st.depenses+=m; st.nbDep++; st.parMois[+String(f.date).slice(5,7)-1].dep+=m;
+    });
+    (s.kmTrips||[]).forEach(t=>{if(String(t.date).slice(0,4)!==an)return;if(t.type==='Personnel')st.kmDnPerso+=t.km||0;else st.kmDnPro+=t.km||0;});
+    if(String(wk).slice(0,4)===an){if(aH)st.semAvecHeures++;if((s.envois||[]).length)st.semEnvoyees++;}
+  });
+  const rk=(registre.entrees||[]).filter(e=>rkAnneeDe(e.date)===an);
+  st.kmRkPro=rk.filter(e=>e.type==='pro').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  st.kmRkPerso=rk.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
+  st.perdiem=st.parMois.reduce((s,m)=>s+m.perdiem,0);
+  return st;
+}
+function mnuBord(){
+  const sel=document.getElementById('bord-an'), el=document.getElementById('bord-contenu'); if(!sel||!el)return;
+  stockerSemCourante();
+  const ans=new Set([String(new Date().getFullYear())]);
+  Object.keys(sems).forEach(k=>ans.add(k.slice(0,4)));
+  (registre.entrees||[]).forEach(e=>ans.add(rkAnneeDe(e.date)));
+  const liste=[...ans].filter(a=>/^\d{4}$/.test(a)).sort().reverse();
+  const an=sel.value&&liste.includes(sel.value)?sel.value:liste[0];
+  sel.innerHTML=liste.map(a=>`<option ${a===an?'selected':''}>${a}</option>`).join('');
+  const s=statsAnnee(an);
+  const kmPerso=s.kmRkPerso+s.kmDnPerso;
+  // Km perso « à ce jour » du véhicule courant (relevés d'odomètre), s'il y en a
+  const aj=registre.vehicules&&registre.vehicules.length?rkPersoAJour(rkVehCourant()):null;
+  const tuile=(v,l,c='')=>`<div class="rtx ${c}"><div class="rtx-val">${v}</div><div class="rtx-lbl">${l}</div></div>`;
+  const moisMax=Math.max(1,...s.parMois.map(m=>m.h));
+  el.innerHTML=`
+    <div class="bord-sec">Heures</div>
+    <div class="recap-taux">${tuile(s.heures.toFixed(1),'heures travaillées','rtx-tot')}${tuile(s.simple.toFixed(1),'Simple')}${tuile(s.demi.toFixed(1),'Demi','rtx-demi')}${tuile(s.double.toFixed(1),'Double','rtx-dbl')}${tuile(s.banque.toFixed(1),'mises en banque','rtx-bq')}</div>
+    <div class="bord-note">${s.jours.size} journée(s) travaillée(s) · ${s.semEnvoyees} semaine(s) envoyée(s) à la paie sur ${s.semAvecHeures} avec des heures.
+      Les heures en banque sont celles <b>déposées</b> cette année; les retraits ne sont pas suivis par KiloHeure.</div>
+    <div class="bord-sec">Perdiem (estimation)</div>
+    <div class="recap-taux">${tuile(s.perdiem.toFixed(2)+' $','total estimé','rtx-tot')}${tuile(s.repas.dej,'déjeuners')}${tuile(s.repas.din,'dîners')}${tuile(s.repas.sou,'soupers')}${tuile(s.repas.jou,'journées complètes')}${tuile(s.repas.peloi,'nuits d\'éloignement','rtx-bq')}</div>
+    <div class="bord-note">Montants utilisés : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (à confirmer avec la paie). L'éloignement est compté en nuits, sans montant.</div>
+    <div class="bord-sec">Dépenses et kilomètres</div>
+    <div class="recap-taux">${tuile(s.depenses.toFixed(2)+' $',s.nbDep+' dépense(s) remboursée(s)')}${tuile((s.kmRkPro+s.kmDnPro).toFixed(0),'km professionnels')}${tuile(kmPerso.toFixed(0),'km personnels','rtx-dbl')}${tuile((kmPerso*TAUX_KM_PERSO).toFixed(2)+' $','avantage estimé (0,30 $/km)','rtx-bq')}</div>
+    <div class="bord-note">Km : registre KM manuel${s.kmDnPerso||s.kmDnPro?' + trajets importés de Driversnote':''}.
+      ${aj?`D'après le dernier relevé d'odomètre (${aj.der.date}), ${rkNomVeh(rkVehCourant())} : <b>${aj.perso.toFixed(0)} km personnels</b> depuis ${rkVehCourant().odoDate||'le départ'}.`:''}
+      L'avantage réel est calculé par la paie; ceci n'est qu'un ordre de grandeur.</div>
+    <div class="bord-sec">Mois par mois</div>
+    <div class="bord-mois">${s.parMois.map((m,i)=>`<div class="bm-l"><span class="bm-m">${MO[i]}</span>
+      <span class="bm-barre"><span style="width:${(m.h/moisMax*100).toFixed(1)}%"></span></span>
+      <span class="bm-v">${m.h?m.h.toFixed(1)+' h':'—'}</span><span class="bm-v2">${m.perdiem?m.perdiem.toFixed(0)+' $ perdiem':''}${m.dep?(m.perdiem?' · ':'')+m.dep.toFixed(0)+' $ dép.':''}</span></div>`).join('')}</div>`;
+}
+
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.16.0-beta';
+const APP_VERSION='2.17.0-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

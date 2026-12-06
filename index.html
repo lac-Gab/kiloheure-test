@@ -743,8 +743,11 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
   .card{padding:16px 12px;border-radius:4px;}
 
   /* Header simplifié */
-  .hdr{padding:10px 12px;}
+  .hdr{padding:10px 12px;gap:8px;}
   .hdr img{height:30px;}
+  /* 4 boutons dans l'en-tête (🔎 📊 ⚙ 🌙) : le titre cède sa place sur un petit écran */
+  .hdr-ttl{display:none;}
+  .dark-toggle{padding:6px 9px;}
   .hdr-usr{display:none;} /* cacher sur très petit écran */
 
   /* Champs plus grands pour les doigts */
@@ -798,6 +801,8 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
     <div class="hdr-div"></div>
     <div class="hdr-ttl"><div class="ht1">KiloHeure</div><div class="ht2">Feuille de temps — Export Maestro</div></div>
     <div class="hdr-sep"></div>
+    <button class="dark-toggle" id="rech-btn" onclick="ouvrirRecherche()" title="Rechercher dans toutes vos semaines">🔎</button>
+    <button class="dark-toggle" id="bord-btn" onclick="ouvrirBord()" title="Tableau de bord">📊</button>
     <button class="dark-toggle" id="menu-btn" onclick="ouvrirMenu()" title="Options">⚙</button>
     <button class="dark-toggle" id="dark-btn" onclick="togDark()" title="Mode sombre / clair">🌙</button>
     <div class="hdr-usr" id="badge-emp">Non identifié</div>
@@ -840,7 +845,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
         </div>
         <!-- Le bon de travail part sur CHAQUE ligne du Excel (col. 24) : utile seulement
              à l'employé qui travaille presque toujours sur le même projet (ex. ADMIN). -->
-        <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon"
+        <div class="fld"><label>Bon de travail</label><input type="text" id="emp-bon" maxlength="10"
           placeholder="Optionnel"
           title="Optionnel. Le bon de travail est inscrit sur toutes vos lignes d'heures : remplissez-le seulement si vous travaillez presque toujours sur le même projet (ex. ADMIN).">
           <!-- Sous la case plutôt que dans la case : sur un téléphone, un long texte
@@ -1005,6 +1010,29 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 
 </div>
 
+<!-- ══ RECHERCHE et TABLEAU DE BORD : fenêtres à part, ouvertes par l'en-tête
+     (sortis des Options le 6 déc 2026, demande de Gabriel) ══ -->
+<div id="rech-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerFenetre('rech')">
+  <div class="mnu-panel">
+    <div class="mnu-head"><span class="mnu-titre">🔎 Rechercher dans toutes vos semaines</span>
+      <button class="mnu-close" onclick="fermerFenetre('rech')">✕</button></div>
+    <div class="mnu-body">
+        <input type="text" id="rech-txt" placeholder="Ex: Petro-Canada, G7274, hôtel, Coaticook…" oninput="rechercher(this.value)"
+          style="width:100%;padding:11px 12px;font-size:14px;border:1.5px solid var(--gris-brd);border-radius:3px;margin-bottom:10px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
+        <div style="font-size:11px;color:var(--gris-mid);margin-bottom:10px;">Heures (projet, activité, commentaire), factures (fournisseur, description, numéro, montant) et trajets du registre KM. Cliquez un résultat pour ouvrir sa semaine.</div>
+        <div id="rech-res"></div>
+    </div>
+  </div>
+</div>
+<div id="bord-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerFenetre('bord')">
+  <div class="mnu-panel">
+    <div class="mnu-head"><span class="mnu-titre">📊 Tableau de bord</span>
+      <span style="display:flex;gap:8px;align-items:center;"><select id="bord-an" data-sans-ts="1" onchange="mnuBord()" style="width:auto;padding:6px 10px;font-size:13px;"></select>
+      <button class="mnu-close" onclick="fermerFenetre('bord')">✕</button></span></div>
+    <div class="mnu-body"><div id="bord-contenu"></div></div>
+  </div>
+</div>
+
 <!-- ══ MODAL OPTIONS ══ -->
 <div id="menu-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerMenu()">
   <div class="mnu-panel">
@@ -1017,8 +1045,6 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <button class="mnu-tab" data-tab="user" onclick="mnuTab('user')">Utilisateur</button>
       <button class="mnu-tab" data-tab="hheures" onclick="mnuTab('hheures')">Historique heures</button>
       <button class="mnu-tab" data-tab="hfactures" onclick="mnuTab('hfactures')">Historique factures</button>
-      <button class="mnu-tab" data-tab="recherche" onclick="mnuTab('recherche')">🔎 Recherche</button>
-      <button class="mnu-tab" data-tab="bord" onclick="mnuTab('bord')">Tableau de bord</button>
       <button class="mnu-tab" data-tab="registrekm" onclick="mnuTab('registrekm')">Registre KM</button>
       <button class="mnu-tab" data-tab="driversnote" onclick="mnuTab('driversnote')">Driversnote</button>
       <button class="mnu-tab" data-tab="listes" onclick="mnuTab('listes')">Listes</button>
@@ -1158,18 +1184,6 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <!-- Onglet « Version » retiré (6 déc 2026, demande de Gabriel : ne sert plus).
            Un .asar glissé dans la fenêtre s'installe encore (installerVersionGlissee),
            et Ctrl+Maj+V du lanceur (main.js) permet toujours de changer de version. -->
-      <div class="mnu-sec" id="mnu-recherche">
-        <div class="mnu-lbl">Rechercher dans toutes vos semaines</div>
-        <input type="text" id="rech-txt" placeholder="Ex: Petro-Canada, G7274, hôtel, Coaticook…" oninput="rechercher(this.value)"
-          style="width:100%;padding:11px 12px;font-size:14px;border:1.5px solid var(--gris-brd);border-radius:3px;margin-bottom:10px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
-        <div style="font-size:11px;color:var(--gris-mid);margin-bottom:10px;">Heures (projet, activité, commentaire), factures (fournisseur, description, numéro, montant) et trajets du registre KM. Cliquez un résultat pour ouvrir sa semaine.</div>
-        <div id="rech-res"></div>
-      </div>
-      <div class="mnu-sec" id="mnu-bord">
-        <div class="bord-tete"><div class="mnu-lbl" style="margin:0;">Tableau de bord</div>
-          <select id="bord-an" onchange="mnuBord()" style="width:auto;padding:6px 10px;font-size:13px;"></select></div>
-        <div id="bord-contenu"></div>
-      </div>
       <div class="mnu-sec" id="mnu-hfactures">
         <div class="mnu-lbl">Toutes les factures &amp; remboursements</div>
         <div id="mnu-hf-list"></div>
@@ -3958,7 +3972,27 @@ function verifsAvantEnvoi(){
     const tot=l.reduce((s,e)=>s+(hCalc(e.deb,e.fin)||0),0);
     if(tot>16)av.push(`${lib(j.key)} : ${tot.toFixed(2)} h dans la journée (plus de 16 h).`);
   });
+  // Activité qui ne va pas avec le projet : Maestro valide le couple projet +
+  // activité. Un G#### sur un projet qui n'est pas un chantier (ADMIN…), ou une
+  // activité administrative (7xxxx) sur un chantier, est presque toujours refusé.
+  jours.forEach(j=>(entr[j.key]||[]).forEach(e=>{
+    if(!hCalc(e.deb,e.fin))return;
+    const p=normProj(e.proj),a=String(e.act||'');
+    if(p&&a){
+      if(/^G\d/.test(a)&&!/^G\d/.test(p)&&!PROJ_ACT_UI[p])av.push(`${lib(j.key)} : activité ${a} sur le projet ${p}. Les activités G#### vont sur un chantier; Maestro risque de refuser la ligne.`);
+      else if(/^G\d/.test(p)&&/^\d/.test(a))av.push(`${lib(j.key)} : activité ${a} sur le chantier ${p}. Un chantier prend une activité G####; Maestro risque de refuser la ligne.`);
+    }
+    // Quart de nuit du samedi : la portion après minuit est datée du dimanche,
+    // qui ouvre la semaine SUIVANTE. Elle part dans ce fichier-ci (pas dans le
+    // prochain) : à savoir pour la paie.
+    if(j===jours[jours.length-1]&&partsMinuit(j.key,e.deb,e.fin))av.push(`${lib(j.key)} : la plage ${e.deb}-${e.fin} passe minuit; la portion après minuit est datée du dimanche (semaine suivante) et part dans l'envoi de cette semaine.`);
+    // G8101 (matériel et services) est une activité de dépense : sur une ligne
+    // d'heures, elle part avec la prime ACHJB, ce qui n'a jamais été validé.
+    if(e.prime)av.push(`${lib(j.key)} : des heures sur l'activité ${a} (${e.prime}). C'est une activité de dépense; pour un achat, faites plutôt une carte dans Factures.`);
+    if(String(e.com||'').length>255)av.push(`${lib(j.key)} : commentaire de ${String(e.com).length} caractères. Maestro en garde 255.`);
+  }));
   facts.filter(f=>!f.isKm).forEach(f=>{
+    if(f.cat!=='autre'&&parseFloat(f.mont)&&commentaireFacture(f).length>255)av.push(`Dépense du ${f.date} : fournisseur + description + no font ${commentaireFacture(f).length} caractères. Maestro en garde 255.`);
     if(!(f.fichiers||[]).length)av.push(`Dépense du ${f.date}${f.four?' ('+f.four+')':''} de ${(parseFloat(f.mont)||0).toFixed(2)} $ : aucune photo de la facture.`);
   });
   // Projet G#### jamais vu dans les autres semaines : faute de frappe possible.
@@ -4098,11 +4132,20 @@ function construireClasseur(){
 
   // ── VALIDATION PRÉ-EXPORT ──
   const erreurs=[];
+  // Identification : chaque ligne du Excel porte ces colonnes; vides ou mal
+  // formées, c'est tout le fichier que Maestro refuse (test de compatibilité,
+  // 6 déc 2026). Longueurs : dictionnaire de Maestro (bon de travail 10).
+  if(!ci)erreurs.push('Identification : choisissez votre compagnie');
+  if(!/^\d+$/.test(nu))erreurs.push('Identification : le numéro d’employé ne doit contenir que des chiffres ('+(nu||'vide')+')');
+  if(!metier||!METIERS.some(m=>m.code===metier))erreurs.push('Identification : choisissez votre métier');
+  if(bo.length>10)erreurs.push('Identification : le bon de travail a '+bo.length+' caractères (10 au maximum dans Maestro)');
   jours.forEach(j=>{
     (entr[j.key]||[]).forEach((e,idx)=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;
       if(!e.proj||!e.proj.trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : No projet manquant`);
-      else if(!/^[A-Z0-9]+$/.test(normProj(e.proj)))erreurs.push(`${j.lbl} — ligne ${idx+1} : code projet invalide (${e.proj})`);
+      // Espace et point permis : « FORMATION SUBV. » est un vrai projet Maestro
+      // (avant le 6 déc 2026, il bloquait l'export). 20 caractères au plus.
+      else if(!/^[A-Z0-9][A-Z0-9 .\-]{0,19}$/.test(normProj(e.proj)))erreurs.push(`${j.lbl} — ligne ${idx+1} : code projet invalide (${e.proj})`);
       if(!e.act||!String(e.act).trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : activité manquante`);
     });
   });
@@ -4155,7 +4198,9 @@ function construireClasseur(){
         r[8]='L';
         r[10]=metier;
         r[18]=TAUX_MAP[e.taux]||'A'; // S Type de taux
-        r[19]=heures;
+        // Heures au centième : avec l'arrondi aux 5 min ou à la minute (Options),
+        // 7:05-15:00 donnait 7.9167. Les quarts d'heure (validés) ne changent pas.
+        r[19]=Math.round((heures+Number.EPSILON)*100)/100;
         r[20]=e.bq?1:0; // U Banque: 1=oui, 0=non
         r[24]=bo;
         r[25]=commentaire;
@@ -4430,6 +4475,7 @@ function initTS(){
   document.querySelectorAll('select:not(.ts-hidden-accessible)').forEach(sel=>{
     if(sel.tomselect)return;
     if(TACTILE){sel.classList.add('sel-natif');return;}
+    if(sel.dataset.sansTs)return; // menu rempli après coup (ex. années du tableau de bord) : Tom Select ne verrait pas ses options
     const oc=sel.getAttribute('onchange')||'';
     // Exclure: Taux (Simple/Demi/Double), select date factures
     if(oc.includes("'taux'"))return;
@@ -4445,14 +4491,18 @@ function ouvrirMenu(){
   document.getElementById('menu-overlay').classList.add('open');
   mnuRefresh();
 }
-function fermerMenu(){document.getElementById('menu-overlay').classList.remove('open');}
+function fermerMenu(){document.getElementById('menu-overlay').classList.remove('open');fermerFenetre('rech');fermerFenetre('bord');}
+function fermerFenetre(n){const o=document.getElementById(n+'-overlay');if(o)o.classList.remove('open');}
+function ouvrirRecherche(){
+  document.getElementById('rech-overlay').classList.add('open');
+  const r=document.getElementById('rech-txt');rechercher(r.value);setTimeout(()=>r.focus(),50);
+}
+function ouvrirBord(){document.getElementById('bord-overlay').classList.add('open');mnuBord();}
 function mnuTab(t){
   document.querySelectorAll('.mnu-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
   document.querySelectorAll('.mnu-sec').forEach(s=>s.classList.toggle('active',s.id==='mnu-'+t));
   if(t==='version')mnuVersions();
   if(t==='copies'){mnuCopies();mnuCopiesWeb();}
-  if(t==='bord')mnuBord();
-  if(t==='recherche'){const r=document.getElementById('rech-txt');rechercher(r.value);setTimeout(()=>r.focus(),50);}
   if(t==='listes')lstRendreTout();
 }
 // ── Options > Listes: ce qu'affichent les menus déroulants ──
@@ -5236,7 +5286,7 @@ function mnuBord(){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.17.1-beta';
+const APP_VERSION='2.17.2-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

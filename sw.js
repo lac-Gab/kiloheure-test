@@ -1,7 +1,7 @@
 // KiloHeure — service worker, canal test (généré par scripts/construire-mobile.ps1, ne pas modifier à la main)
-// Version 2.17.1-beta : changer de version renouvelle toute la copie hors ligne.
+// Version 2.17.2-beta : changer de version renouvelle toute la copie hors ligne.
 // Préfixe « khtest- » : chaque canal n'efface que ses propres copies.
-const CACHE = 'khtest-2.17.1-beta';
+const CACHE = 'khtest-2.17.2-beta';
 const FICHIERS = [
   './',
   './index.html',

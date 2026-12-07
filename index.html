@@ -252,6 +252,18 @@ body.dark .bm-barre span{background:var(--plein);}
 .bm-v{text-align:right;font-weight:700;}
 .bm-v2{color:var(--gris-mid);font-size:11px;text-align:right;}
 .bm-tete{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--gris-mid);border-bottom:1px solid var(--gris-brd);padding-bottom:4px;}
+.bq-form{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px;}
+.bq-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+.bq-ligne input{padding:6px 8px;font-size:13px;border:1px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);font-family:inherit;}
+.bq-ligne input[type=text]{width:110px;}
+.bq-ligne input[type=date]{width:150px;}
+.bq-ligne input#bq-ret-note{flex:1;min-width:140px;}
+.bq-ligne .btn{font-size:12px;padding:6px 10px;}
+.bq-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--marine);width:100%;}
+.bq-liste{display:flex;flex-direction:column;gap:3px;}
+.bq-ret{display:grid;grid-template-columns:90px 70px 1fr 28px;align-items:center;gap:6px;font-size:12px;padding:3px 0;border-bottom:1px solid var(--gris-brd);}
+.copie-sem{display:flex;justify-content:flex-end;margin:8px 0 2px;}
+.copie-sem .btn{font-size:12px;padding:7px 12px;}
 .bm-tete>span{font-size:inherit;font-weight:inherit;color:inherit;}
 .bm-zero{opacity:.55;}
 .bm-total{border-top:1px solid var(--gris-brd);padding-top:5px;margin-top:2px;}
@@ -888,6 +900,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       </div>
       <div id="bandeau-envoi"></div>
       <div id="rappel-sauv"></div>
+      <div class="copie-sem"><button type="button" class="btn bgh" id="btn-copier-sem" onclick="copierSemainePrec()" title="Reprend les lignes d'heures de la dernière semaine saisie dans les journées encore vides">📋 Copier la semaine précédente</button></div>
       <div class="tabs">
         <button class="tabbtn active" id="tbh" onclick="swTab('h')">Heures travaillées <span class="tcnt" id="cnh">0</span></button>
         <button class="tabbtn" id="tbf" onclick="swTab('f')">Factures &amp; Remboursements <span class="tcnt" id="cnf">0</span></button>
@@ -1597,10 +1610,22 @@ const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(
 const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
 const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
 function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
+// Projets déjà utilisés dans les lignes d'heures de la semaine affichée (2.18,
+// demande de Gabriel : « seulement pour la semaine actuelle »), du plus utilisé
+// au moins utilisé. Ils sont offerts en haut du menu Projet : un chantier G####
+// tapé une fois n'a plus à être retapé sur les autres lignes de la semaine.
+function projetsSemaine(){
+  const n={};
+  Object.values(entr||{}).forEach(l=>(l||[]).forEach(e=>{const p=normProj(e.proj||'');if(p)n[p]=(n[p]||0)+1;}));
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
+}
 function optsProjetsMaestro(val,libre){
-  const liste=projetsHeures();
-  const opts=liste.map(p=>`<option value="${p.code}"${p.code===val?' selected':''}>${p.lbl}</option>`).join('');
-  return `<option value="">— Sélectionner un projet —</option>${opts}<option value="__libre__"${libre?' selected':''}>PROJET — Numéro de projet</option>`;
+  const liste=projetsHeures(), sem=projetsSemaine();
+  const o=(code,lbl)=>`<option value="${echapHtml(code)}"${code===val?' selected':''}>${echapHtml(lbl)}</option>`;
+  const lblDe=c=>{const p=liste.find(x=>x.code===c);return p?p.lbl:c;};
+  const haut=sem.length?`<optgroup label="Cette semaine">${sem.map(c=>o(c,lblDe(c))).join('')}</optgroup>`:'';
+  const reste=liste.filter(p=>!sem.includes(p.code)).map(p=>o(p.code,p.lbl)).join('');
+  return `<option value="">— Sélectionner un projet —</option>${haut}${sem.length&&reste?`<optgroup label="Tous les projets">${reste}</optgroup>`:reste}<option value="__libre__"${libre?' selected':''}>PROJET — Numéro de projet</option>`;
 }
 
 // ── Métiers ───────────────────────────────────────────────────────────────────
@@ -1990,6 +2015,47 @@ function chgSem(d){
   assurerSemaine();
   rSem();
   if(rkActif())rkRender(); // le registre suit la semaine affichée
+}
+// ── Copier la semaine précédente (2.18) ──────────────────────────────────────
+// Reprend les lignes d'heures de la dernière semaine qui en a (jusqu'à 8
+// semaines en arrière, pour sauter des vacances), jour pour jour (lundi → lundi).
+// Seules les journées encore VIDES sont remplies : rien de déjà saisi n'est
+// écrasé. Ne sont PAS copiés : repas/perdiem, banque, km (lien au registre) —
+// une prime ou un dépôt en banque doit correspondre à ce qui a vraiment eu lieu.
+// Les factures non plus.
+function semaineSource(){
+  for(let d=1;d<=8;d++){
+    const wk=weekKey(offS-d), s=sems[wk];
+    if(s&&Object.values(s.entr||{}).some(l=>(l||[]).some(e=>hCalc(e.deb,e.fin))))return {wk,s};
+  }
+  return null;
+}
+function copierSemainePrec(){
+  if(estVerrouillee()){alert('Cette semaine a été envoyée à la paie : cliquez « Modifier quand même » avant de la changer.');return;}
+  assurerSemaine();
+  const src=semaineSource();
+  if(!src){alert('Aucune des 8 semaines précédentes n\'a d\'heures à copier.');return;}
+  const dimSrc=new Date(src.wk+'T00:00:00');
+  const plan=[];
+  jours.forEach(j=>{
+    const dw=new Date(j.key+'T00:00:00').getDay();
+    const d=new Date(dimSrc);d.setDate(dimSrc.getDate()+dw);
+    const lignes=((src.s.entr||{})[fmt(d)]||[]).filter(e=>hCalc(e.deb,e.fin));
+    if(!lignes.length)return;
+    if((entr[j.key]||[]).length)return; // journée déjà commencée : on n'y touche pas
+    plan.push({key:j.key,lignes});
+  });
+  const [a,m,jr]=src.wk.split('-');
+  const libSrc=`semaine du ${+jr} ${MO[+m-1]} ${a}`;
+  if(!plan.length){alert(`Les journées de la ${libSrc} qui avaient des heures sont déjà remplies cette semaine : rien à copier.`);return;}
+  const nbL=plan.reduce((n,p)=>n+p.lignes.length,0);
+  if(!confirm(`Copier ${nbL} ligne(s) d'heures de la ${libSrc} dans ${plan.length} journée(s) vide(s) de cette semaine?\n\nCopiés : projet, activité, heures, taux, commentaire.\nPas copiés : repas, banque, kilomètres et factures (à refaire selon la semaine réelle).`))return;
+  plan.forEach(p=>{
+    entr[p.key]=p.lignes.map(e=>({ci:e.ci,proj:e.proj||'',act:e.act,prime:e.prime||'',grp:e.grp,actLbl:e.actLbl,
+      taux:e.taux||'Simple',deb:e.deb,fin:e.fin,bq:false,com:e.com||'',repas:{}}));
+  });
+  stockerSemCourante();
+  if(stp===3)buildH();
 }
 // Changer de semaine et redessiner l'étape en cours
 function naviguerSemaine(d){
@@ -2451,7 +2517,7 @@ function rRows(key){
   if(hd)hd.style.display=entr[key].length?'grid':'none';
   entr[key].forEach((e,i)=>{
     const h=hCalc(e.deb,e.fin);
-    const projEstListe=!!projetsHeures().find(p=>p.code===e.proj);
+    const projEstListe=!!projetsHeures().find(p=>p.code===e.proj)||(!!e.proj&&projetsSemaine().includes(e.proj));
     const projLibre=!projEstListe; // saisie libre par défaut (projet vide inclus)
     const row=document.createElement('div');row.className='erow';
     row.innerHTML=`
@@ -4915,6 +4981,16 @@ function fusionnerSauvegarde(localStore,doc,choix){
     if(k===SAUV_KEY||/^store_|_secours_/.test(k))return;
     if(store[k]===undefined||store[k]===null||store[k]==='')store[k]=doc.store[k];
   });
+  // Banque d'heures (2.18): retraits réunis par id; solde de départ de l'appareil, sinon du fichier
+  try{
+    const bL=JSON.parse(store[BANQUE_KEY]||'null'), bF=JSON.parse(doc.store[BANQUE_KEY]||'null');
+    if(bL&&bF&&bL!==bF){
+      const ids=new Set((bL.retraits||[]).map(r=>r.id));
+      bL.retraits=(bL.retraits||[]).concat((bF.retraits||[]).filter(r=>!ids.has(r.id)));
+      if(!bL.depart&&bF.depart)bL.depart=bF.depart;
+      store[BANQUE_KEY]=JSON.stringify(bL);
+    }
+  }catch(e){}
   // Projets ajoutés à la main (Options > Listes): réunis
   try{
     const ll=JSON.parse(localStore[LISTES_KEY]||'{}'),lf=JSON.parse(doc.store[LISTES_KEY]||'{}');
@@ -5292,7 +5368,9 @@ function mnuBord(){
     <div class="bord-sec">Heures</div>
     <div class="recap-taux">${tuile(s.heures.toFixed(1),'heures travaillées','rtx-tot')}${tuile(s.simple.toFixed(1),'Simple')}${tuile(s.demi.toFixed(1),'Demi','rtx-demi')}${tuile(s.double.toFixed(1),'Double','rtx-dbl')}${tuile(s.banque.toFixed(1),'mises en banque','rtx-bq')}</div>
     <div class="bord-note">${s.jours.size} journée(s) travaillée(s) · ${s.semEnvoyees} semaine(s) envoyée(s) à la paie sur ${s.semAvecHeures} avec des heures.
-      Les heures en banque sont celles <b>déposées</b> cette année; les retraits ne sont pas suivis par KiloHeure.</div>
+      « Mises en banque » = heures <b>déposées</b> en ${an}. Le solde, toutes années confondues, est juste en dessous.</div>
+    <div class="bord-sec">Banque d'heures</div>
+    ${htmlBanque()}
     <div class="bord-sec">Perdiem (estimation)</div>
     <div class="recap-taux">${tuile(s.perdiem.toFixed(2)+' $','total estimé','rtx-tot')}${tuile(s.repas.dej,'déjeuners')}${tuile(s.repas.din,'dîners')}${tuile(s.repas.sou,'soupers')}${tuile(s.repas.jou,'journées complètes')}${tuile(s.repas.peloi,'nuits d\'éloignement','rtx-bq')}</div>
     <div class="bord-note">Montants utilisés : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (à confirmer avec la paie). L'éloignement est compté en nuits, sans montant.</div>
@@ -5303,6 +5381,76 @@ function mnuBord(){
       L'avantage réel est calculé par la paie; ceci n'est qu'un ordre de grandeur.</div>
     <div class="bord-sec">Mois par mois</div>
     ${htmlBordMois(s,an,moisMax)}`;
+}
+// ── Solde de la banque d'heures (2.18) ───────────────────────────────────────
+// KiloHeure ne voit que les dépôts (lignes cochées « Banque »). L'employé donne
+// un solde de départ (ex. celui de son talon de paie, à une date) et note ses
+// retraits; solde = départ + dépôts depuis cette date − retraits depuis.
+// C'est une estimation personnelle : rien n'est envoyé à la paie.
+// Clé du store « kiloheure_banque » = {depart:{date,h}|null, retraits:[{id,date,h,note}]}.
+const BANQUE_KEY='kiloheure_banque';
+function banqueLire(){
+  try{const b=JSON.parse(stGet(BANQUE_KEY)||'null');if(b&&typeof b==='object')return {depart:b.depart||null,retraits:Array.isArray(b.retraits)?b.retraits:[]};}catch(e){}
+  return {depart:null,retraits:[]};
+}
+const banqueEcrire=b=>stSet(BANQUE_KEY,JSON.stringify(b));
+function banqueSolde(){
+  stockerSemCourante();
+  const b=banqueLire(), dep=b.depart&&b.depart.date||'';
+  let depots=0;
+  Object.values(sems).forEach(s=>Object.entries((s&&s.entr)||{}).forEach(([k,l])=>{
+    if(dep&&k<dep)return;
+    (l||[]).forEach(e=>{if(e.bq){const h=hCalc(e.deb,e.fin);if(h)depots+=h;}});
+  }));
+  const retraits=b.retraits.filter(r=>!dep||r.date>=dep).reduce((t,r)=>t+(parseFloat(r.h)||0),0);
+  const depart=b.depart?parseFloat(b.depart.h)||0:0;
+  return {b,depart,depots,retraits,solde:depart+depots-retraits};
+}
+function htmlBanque(){
+  const x=banqueSolde(), b=x.b;
+  const tuile=(v,l,c='')=>`<div class="rtx ${c}"><div class="rtx-val">${v}</div><div class="rtx-lbl">${l}</div></div>`;
+  const auj=fmt(new Date());
+  const liste=b.retraits.slice().sort((p,q)=>q.date.localeCompare(p.date)).map(r=>`<div class="bq-ret"><span>${r.date}</span><span><b>${(parseFloat(r.h)||0).toFixed(2)} h</b></span><span>${echapHtml(r.note||'')}</span>
+      <button type="button" class="btndel" title="Retirer ce retrait" onclick="banqueRetirer(${r.id})">✕</button></div>`).join('');
+  return `<div class="recap-taux">${tuile(x.solde.toFixed(2)+' h','solde estimé','rtx-tot')}${tuile(x.depart.toFixed(2),'solde de départ')}${tuile('+'+x.depots.toFixed(2),'déposées','rtx-bq')}${tuile('−'+x.retraits.toFixed(2),'retirées','rtx-dbl')}</div>
+    <div class="bord-note">${b.depart?`Depuis le solde de départ du <b>${b.depart.date}</b>.`:'Aucun solde de départ : le calcul part de la première semaine saisie dans KiloHeure.'}
+      Estimation personnelle, rien n'est envoyé à la paie; le talon de paie fait foi.</div>
+    <div class="bq-form">
+      <div class="bq-ligne"><span class="bq-tit">Solde de départ</span>
+        <input type="date" id="bq-dep-date" value="${b.depart?b.depart.date:auj}">
+        <input type="text" id="bq-dep-h" inputmode="decimal" placeholder="Heures (ex: 12.5)" value="${b.depart?b.depart.h:''}">
+        <button type="button" class="btn bgh" onclick="banqueDepart()">Enregistrer</button>
+        ${b.depart?'<button type="button" class="btn bgh" onclick="banqueDepart(true)">Effacer</button>':''}</div>
+      <div class="bq-ligne"><span class="bq-tit">Retrait</span>
+        <input type="date" id="bq-ret-date" value="${auj}">
+        <input type="text" id="bq-ret-h" inputmode="decimal" placeholder="Heures (ex: 8)">
+        <input type="text" id="bq-ret-note" placeholder="Note (ex: congé du 24 déc)" maxlength="80">
+        <button type="button" class="btn bgh" onclick="banqueAjouterRetrait()">Ajouter</button></div>
+      ${liste?`<div class="bq-liste">${liste}</div>`:''}
+    </div>`;
+}
+const banqueH=v=>{const n=parseFloat(String(v||'').replace(',','.'));return isFinite(n)?Math.round(n*100)/100:NaN;};
+function banqueDepart(effacer){
+  const b=banqueLire();
+  if(effacer){if(!confirm('Effacer le solde de départ?'))return;b.depart=null;}
+  else{
+    const d=document.getElementById('bq-dep-date').value, h=banqueH(document.getElementById('bq-dep-h').value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(h)){alert('Indiquez une date et un nombre d\'heures (ex: 12.5).');return;}
+    b.depart={date:d,h};
+  }
+  banqueEcrire(b);mnuBord();
+}
+function banqueAjouterRetrait(){
+  const d=document.getElementById('bq-ret-date').value, h=banqueH(document.getElementById('bq-ret-h').value);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||isNaN(h)||h<=0){alert('Indiquez une date et un nombre d\'heures plus grand que 0.');return;}
+  const b=banqueLire();
+  b.retraits.push({id:Date.now(),date:d,h,note:document.getElementById('bq-ret-note').value.trim()});
+  banqueEcrire(b);mnuBord();
+}
+function banqueRetirer(id){
+  const b=banqueLire();
+  b.retraits=b.retraits.filter(r=>r.id!==id);
+  banqueEcrire(b);mnuBord();
 }
 // Section « Mois par mois » (2.18) : titres de colonnes, mois futurs de l'année
 // en cours cachés (sauf s'ils ont déjà des données), ligne de total, et un
@@ -5335,7 +5483,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.18.1-beta';
+const APP_VERSION='2.18.2-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

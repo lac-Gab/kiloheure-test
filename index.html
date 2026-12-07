@@ -1572,6 +1572,7 @@ function chargerActivitesPerso(){
   (listes().actPerso||[]).forEach(a=>ajouterActiviteCodes(a.code,a.lbl));
   // Codes connus seulement par un projet (ex. G1409 « Jeux de barres » sur G7274)
   Object.values(listes().actProj||{}).forEach(m=>Object.keys(m||{}).forEach(ajouterCodeParProjet));
+  codesMaestro.forEach(ajouterCodeParProjet); // ex. G1404-G1409, 73050, 73200 (relevé Maestro)
 }
 // ── Descriptions par projet (vu dans Maestro le 5 déc 2026) ──
 // Dans Maestro, chaque projet a SA liste d'activités : G1403 = « Disjoncteur »
@@ -1580,7 +1581,65 @@ function chargerActivitesPerso(){
 // la ligne d'heures affiche cette description; ailleurs, celle de la liste.
 // Seul le libellé change : Maestro reçoit toujours le code.
 const normProjDesc=p=>normProj(String(p||'').trim().toUpperCase());
-function descsProjet(proj){const p=normProjDesc(proj);return (p&&(listes().actProj||{})[p])||null;}
+// ── Activités de chaque projet actif, relevées dans Maestro (2.19) ──
+// Lues le 7 déc 2026 dans Heures > Valeurs par défaut > Activité « … », projet
+// par projet (G7361 à G7435, GDDA, GDDAMTL), en ne gardant que les activités
+// « A - Active ». Karl-Andrew Francoeur : les activités des projets actuels ne
+// changeront plus; les projets futurs auront UNE liste commune (à venir).
+// Seulement des numéros et des codes : aucun nom de projet ni de client (page publique).
+// Les activités de dépense (G0111 Revenus, G91xx repas/hôtel/km/avion, G9201
+// Extras) ne sont pas offertes sur une ligne d'heures : elles passent par les
+// primes et les cartes de dépense.
+// Un projet absent de cette table (futur, G9999, ADMIN, PAIE…) garde le menu complet.
+const ACT_BASE={G1101:'Temps de transport',G1201:'Gestion',G1301:'Formation/Accueil',G2901:'Rapport',G8101:'Matériel et services'};
+const ACT_GABARITS={
+  INSTALLATION:{G1202:'Préparation en atelier',G1204:'Commande matériaux',G1401:'Préparation en chantier',G1402:'Dessins',
+    G1403:'Ingénierie',G1404:'Installation',G1405:'Essais électriques'},
+  ENTRETIEN:{G1202:'Préparation en atelier',G1401:'Entretien',G1402:'Thermographie',G1403:"Analyse d'huile"},
+  VPO:{G1202:'Préparation en atelier',G1401:'Transformateur de puissance',G1402:'Transformateur de mesure',G1403:'Disjoncteur',
+    G1404:'Relais',G1405:'Sectionneur',G1406:'Malt',G1407:'Parafoudre',G1408:'Banc de batteries',G1409:'Jeux de barres'},
+  APPEL:{G1401:'Transformateur',G1402:'Disjoncteur',G1403:'Sectionneur',G1404:'Relais divers',G1405:'Câble',G1406:'Autres équipements'},
+  ETUDES:{G1401:'Relevés au chantier',G1402:'Modélisation Easy Power',G1403:'Étude court-circuit',G1404:'Étude de coordination',
+    G1405:'Étude arc-flash',G1406:'Fabrication des étiquettes',G1407:'Pose des étiquettes',G1408:'Prise de données HQ'},
+  MESURAGE:{G1401:'Prise de données client',G1402:'Programmation',G1403:'Travaux chantier',G1404:'Extraction données'},
+};
+// Projet → gabarit, ou [gabarit, écarts] (null = activité fermée sur ce projet),
+// ou un objet = liste complète propre au projet.
+const ACT_PROJETS=(()=>{
+  const t={},g=(liste,gab)=>liste.split(' ').forEach(p=>t[p]=gab);
+  g('G7361 G7363 G7376 G7384 G7399 G7403 G7407 G7408 G7409 G7414 G7431','INSTALLATION');
+  g('G7364 G7365 G7366 G7367 G7369 G7371 G7372 G7374 G7375 G7378 G7379 G7380 G7381 G7382 G7383 G7386 G7389 G7390 '+
+    'G7393 G7394 G7401 G7402 G7410 G7411 G7412 G7413 G7416 G7417 G7418 G7419 G7420 G7422 G7424 G7425 G7426 G7427 G7428 G7429','ENTRETIEN');
+  g('G7368 G7373 G7385 G7387 G7388 G7406','VPO');
+  g('G7395 G7396 G7400 G7404 G7405','APPEL');
+  g('G7397 G7398','ETUDES');
+  g('G7421','MESURAGE');
+  t.G7391=['ENTRETIEN',{G1402:'Thermographie 2026',G1403:'Thermographie 2027'}];
+  t.G7432=['ETUDES',{G1408:null}];
+  t.G7435=['ENTRETIEN',{G1201:null}];
+  t.G7415={G8101:'Matériel et services'};   // toutes les activités de main-d'œuvre sont fermées
+  t.GDDA={70009:'Salaires - Administration',73050:"Frais d'hébergement",73150:'Frais de repas',73200:'Frais de déplacement'};
+  t.GDDAMTL={70009:'Salaires - Administration',73150:'Frais de représentation',73200:'Frais de déplacement'};
+  return t;
+})();
+// { code: description } des activités Maestro du projet, ou null si inconnu
+function actsMaestro(proj){
+  const def=ACT_PROJETS[normProjDesc(proj)];
+  if(!def)return null;
+  if(typeof def==='object'&&!Array.isArray(def))return {...def};
+  const [gab,ecarts]=Array.isArray(def)?def:[def,null];
+  const r={...ACT_BASE,...ACT_GABARITS[gab]};
+  Object.entries(ecarts||{}).forEach(([c,d])=>{if(d===null)delete r[c];else r[c]=d;});
+  return r;
+}
+const codesMaestro=new Set(Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsMaestro(p))));
+// Descriptions du projet : celles de Maestro, puis celles ajoutées à la main
+// dans Options > Listes (elles ont le dernier mot sur le libellé).
+function descsProjet(proj){
+  const p=normProjDesc(proj);if(!p)return null;
+  const m=actsMaestro(p),u=(listes().actProj||{})[p];
+  return (m||u)?{...(m||{}),...(u||{})}:null;
+}
 // Un code absent de la liste générale n'est offert que sur les projets qui le décrivent
 function ajouterCodeParProjet(code){
   if(!CODES.some(c=>c.act===code))CODES.push({label:code+' — selon le projet',act:code,grp:'L',prime:'',parProjet:true});
@@ -1606,7 +1665,7 @@ function projetsHeures(){
 // Une activité ajoutée puis retirée reste dans CODES pour la séance, mais n'est
 // plus offerte (sauf sur la ligne qui l'utilise déjà)
 const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act&&a.lbl===c.label)
-  ||(c.parProjet&&Object.values(listes().actProj||{}).some(m=>m&&m[c.act]));
+  ||(c.parProjet&&(codesMaestro.has(c.act)||Object.values(listes().actProj||{}).some(m=>m&&m[c.act])));
 const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
 const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
 function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
@@ -2149,12 +2208,18 @@ function ouvrirCalendrier(ancre){
 // ci: activité déjà choisie sur la ligne (gardée même si masquée dans Options)
 // proj: projet de la ligne. S'il a ses propres descriptions (Options > Listes),
 // chaque code décrit n'apparaît qu'une fois, avec la description du projet.
+// Projet relevé dans Maestro (ACT_PROJETS) : SEULEMENT ses activités, peu importe
+// les coches d'Options > Listes (l'employé n'a plus à deviner). L'activité déjà
+// choisie sur la ligne reste affichée même si le projet ne l'a pas (avertissement
+// avant l'envoi).
 function optC(ci,proj){
   const d=descsProjet(proj);
+  const strict=!!actsMaestro(proj);
+  const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)):actAffichee(c,ci,i));
   const garde={}; // position retenue pour chaque code décrit (celle de la ligne d'abord)
-  if(d)CODES.forEach((c,i)=>{if(d[c.act]&&actAffichee(c,ci,i)&&(garde[c.act]===undefined||i===ci))garde[c.act]=i;});
+  if(d)CODES.forEach((c,i)=>{if(d[c.act]&&visible(c,i)&&(garde[c.act]===undefined||i===ci))garde[c.act]=i;});
   return CODES.map((c,i)=>{
-    if(!actAffichee(c,ci,i))return '';
+    if(!visible(c,i))return '';
     if(d&&d[c.act])return garde[c.act]===i?`<option value="${i}">${echapHtml(c.act+' — '+d[c.act])}</option>`:'';
     if(c.parProjet&&i!==ci)return ''; // code propre à un autre projet
     return `<option value="${i}">${c.label}</option>`;
@@ -4062,6 +4127,7 @@ function verifsAvantEnvoi(){
     if(p&&a){
       if(/^G\d/.test(a)&&!/^G\d/.test(p)&&!PROJ_ACT_UI[p])av.push(`${lib(j.key)} : activité ${a} sur le projet ${p}. Les activités G#### vont sur un chantier; Maestro risque de refuser la ligne.`);
       else if(/^G\d/.test(p)&&/^\d/.test(a))av.push(`${lib(j.key)} : activité ${a} sur le chantier ${p}. Un chantier prend une activité G####; Maestro risque de refuser la ligne.`);
+      else {const d=actsMaestro(p);if(d&&!descsProjet(p)[a])av.push(`${lib(j.key)} : l'activité ${a} n'existe pas (ou est fermée) sur le projet ${p} dans Maestro; la ligne risque d'être refusée.`);}
     }
     // Quart de nuit du samedi : la portion après minuit est datée du dimanche,
     // qui ouvre la semaine SUIVANTE. Elle part dans ce fichier-ci (pas dans le
@@ -5483,7 +5549,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.18.2-beta';
+const APP_VERSION='2.19.0-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

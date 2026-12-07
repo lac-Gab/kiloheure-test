@@ -121,6 +121,9 @@ header{background:var(--marine);box-shadow:0 2px 8px rgba(0,0,0,.3);}
 .stepper{display:flex;align-items:center;padding:32px 0 8px;margin-bottom:4px;}
 .si{display:flex;align-items:center;gap:10px;flex:1;}
 .si:last-child{flex:none;}
+.si[role=button]{cursor:pointer;border-radius:20px;padding:2px 8px 2px 2px;margin:-2px -8px -2px -2px;}
+.si[role=button]:hover .sl{color:var(--marine);text-decoration:underline;}
+.si[role=button]:focus-visible{outline:2px solid var(--rouge);outline-offset:2px;}
 .sc{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--blanc);border:2px solid var(--gris-brd);color:var(--gris-mid);transition:all .2s;flex-shrink:0;}
 .sc.active{background:var(--rouge);border-color:var(--rouge);color:#fff;box-shadow:0 2px 8px rgba(212,55,28,.35);}
 .sc.done{background:var(--succes);border-color:var(--succes);color:#fff;}
@@ -812,11 +815,12 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 
 <div class="pg">
   <div class="stepper">
-    <div class="si"><div class="sc active" id="sn1">1</div><div class="sl active" id="sl1">Identification</div></div>
+    <!-- Chaque étape se clique (2.18) : go() refuse encore de quitter l'Identification incomplète -->
+    <div class="si" role="button" tabindex="0" onclick="go(1)" onkeydown="if(event.key==='Enter')go(1)" title="Aller à l'identification"><div class="sc active" id="sn1">1</div><div class="sl active" id="sl1">Identification</div></div>
     <div class="sln" id="ln1"></div>
-    <div class="si"><div class="sc" id="sn3">2</div><div class="sl" id="sl3">Heures & Factures</div></div>
+    <div class="si" role="button" tabindex="0" onclick="go(3)" onkeydown="if(event.key==='Enter')go(3)" title="Aller aux heures et factures"><div class="sc" id="sn3">2</div><div class="sl" id="sl3">Heures & Factures</div></div>
     <div class="sln" id="ln3"></div>
-    <div class="si"><div class="sc" id="sn4">3</div><div class="sl" id="sl4">Révision & Export</div></div>
+    <div class="si" role="button" tabindex="0" onclick="go(4)" onkeydown="if(event.key==='Enter')go(4)" title="Aller à la révision"><div class="sc" id="sn4">3</div><div class="sl" id="sl4">Révision & Export</div></div>
   </div>
 
   <!-- ÉTAPE 1 -->
@@ -947,6 +951,10 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="go(1)">Retour</button>
+        <button class="btn bsave" id="btn-save3" onclick="sauvegarder(this)">
+          <span class="exp-icon">💾</span>
+          <span class="exp-txt"><span class="exp-lbl">Enregistrer la feuille</span><span class="exp-sub">Continuer plus tard</span></span>
+        </button>
         <button class="btn bpr" onclick="go(4)">Réviser</button>
       </div>
     </div>
@@ -984,7 +992,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       </div>
       <div class="navbtns">
         <button class="btn bgh" onclick="go(3)">Modifier</button>
-        <button class="btn bsave" onclick="sauvegarder()">
+        <button class="btn bsave" onclick="sauvegarder(this)">
           <span class="exp-icon">💾</span>
           <span class="exp-txt"><span class="exp-lbl">Enregistrer</span><span class="exp-sub">Continuer plus tard</span></span>
         </button>
@@ -4324,13 +4332,20 @@ function autoSave(){
   }catch(e){}
 }
 
-function sauvegarder(){
+// Bouton « Enregistrer » (Heures & Factures et Révision). La sauvegarde
+// automatique tourne déjà aux 3 s; ce bouton écrit TOUT DE SUITE, sans le délai
+// de 400 ms de persister(), pour que l'employé qui ferme juste après soit sûr.
+function sauvegarder(bouton){
   try{
-    stockerSemCourante(); // inclure la semaine en cours dans sems
-    const e={ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:gv('emp-gv'),offS,semaine:weekKey(),stp,sems,telec:document.getElementById('ttog').checked,telval:gv('tval')};
-    const s=JSON.stringify(e);
+    if(!__restaurationFaite)return; // jamais écraser un brouillon pas encore relu
+    const s=instantane();
     stSet(SAVE_KEY,s); __dernierEtat=s;
-    const btn=document.querySelector('.bsave');
+    if(!window.__figer){
+      clearTimeout(__saveTimer);
+      if(IS_ELECTRON)window.kiloheureAPI.saveAll(JSON.stringify(__store)).catch(()=>{});
+      else idbEcrire({...__store});
+    }
+    const btn=(bouton&&bouton.classList&&bouton.classList.contains('bsave'))?bouton:document.querySelector('.bsave');
     if(btn){const sub=btn.querySelector('.exp-sub'),lbl=btn.querySelector('.exp-lbl'),os=sub.textContent,ol=lbl.textContent;lbl.textContent='Enregistr\u00e9!';sub.textContent=new Date().toLocaleTimeString('fr-CA');btn.style.background='#0d5c2e';setTimeout(()=>{lbl.textContent=ol;sub.textContent=os;btn.style.background='';},3000);}
   }catch(e){alert('Erreur lors de l\'enregistrement.');}
 }
@@ -5286,7 +5301,7 @@ function mnuBord(){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.17.2-beta';
+const APP_VERSION='2.18.0-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

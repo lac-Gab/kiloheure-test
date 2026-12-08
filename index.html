@@ -223,6 +223,11 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .lst-liste{max-height:220px;overflow-y:auto;border:1px solid var(--gris-brd);border-radius:4px;background:var(--input-bg);}
 .lst-o{display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:13px;border-bottom:1px solid var(--gris-bg);cursor:pointer;color:var(--texte);}
 .lst-o:last-child{border-bottom:none;}
+.lst-liste.lst-fam{max-height:380px;}
+.lst-fam-t{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:6px 10px;font-size:12.5px;font-weight:800;
+  color:var(--texte);background:var(--gris-bg);border-bottom:1px solid var(--gris-brd);}
+.lst-fam-t>span:first-child{flex:1;}
+.lst-fam-a button{font-size:11px;padding:1px 7px;margin-left:4px;border:1px solid var(--gris-brd);border-radius:3px;background:var(--input-bg);color:var(--texte);cursor:pointer;}
 .lst-o:hover{background:var(--marine-lt);}
 .lst-o input{margin:0;flex-shrink:0;}
 .lst-o .lst-t{flex:1;}
@@ -1696,6 +1701,46 @@ function actsMaestro(proj){
   Object.entries(ecarts||{}).forEach(([c,d])=>{if(d===null)delete r[c];else r[c]=d;});
   return r;
 }
+// ── Filtre d'activité par famille de projets (2.19.2, demande de Gabriel) ──
+// Le même code ne veut pas dire la même chose d'un projet à l'autre (G1401 =
+// « Préparation en chantier » en installation, « Transformateur de puissance » en
+// VPO). Une coche par code ne peut donc pas filtrer les projets relevés : la coche
+// porte sur le couple code + description de Maestro, dans une famille.
+// Famille = le gabarit du projet (INSTALLATION, ENTRETIEN…), 'P:<projet>' pour un
+// projet à liste propre, 'KARL' pour un projet futur (coches de listes().act),
+// null pour un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé : pas de filtre).
+// Mémoire : listes().actMasq = { FAMILLE: ['G1402|Thermographie', …] }, les couples
+// MASQUÉS (une activité nouvelle reste donc offerte). Maestro reçoit toujours le code.
+const FAM_TITRES={INSTALLATION:'Installation',ENTRETIEN:'Entretien',VPO:'VPO',APPEL:'Appel de service',
+  ETUDES:'Études & coordination',MESURAGE:'Mesurage'};
+function familleProjet(proj){
+  const p=normProjDesc(proj);if(!p)return null;
+  if(projetFutur(p))return 'KARL';
+  const def=ACT_PROJETS[p];
+  if(!def)return null;
+  if(typeof def==='string')return def;
+  if(Array.isArray(def))return def[0];
+  return 'P:'+p;
+}
+const titreFamille=f=>f.startsWith('P:')?'Projet '+f.slice(2):(FAM_TITRES[f]||f);
+const cleAct=(code,desc)=>code+'|'+desc;
+const actMasquee=(fam,code,desc)=>{const m=(listes().actMasq||{})[fam];return !!m&&m.includes(cleAct(code,desc));};
+// [{fam, titre, items:[{code, desc, projets:[…] si le couple n'est pas sur tous les projets}]}]
+function famillesCatalogue(){
+  const fams={};
+  Object.keys(ACT_PROJETS).forEach(p=>{
+    const f=familleProjet(p),m=actsMaestro(p);if(!f||!m)return;
+    const F=fams[f]=fams[f]||{fam:f,projets:[],couples:{}};
+    F.projets.push(p);
+    Object.entries(m).forEach(([code,desc])=>{const k=cleAct(code,desc);(F.couples[k]=F.couples[k]||{code,desc,projets:[]}).projets.push(p);});
+  });
+  const ordre=[...Object.keys(FAM_TITRES)];
+  return Object.values(fams)
+    .sort((a,b)=>{const ia=ordre.indexOf(a.fam),ib=ordre.indexOf(b.fam);return (ia<0?99:ia)-(ib<0?99:ib)||a.fam.localeCompare(b.fam);})
+    .map(F=>({fam:F.fam,titre:titreFamille(F.fam),projets:F.projets,
+      items:Object.values(F.couples).sort((a,b)=>a.code.localeCompare(b.code)||a.desc.localeCompare(b.desc))
+        .map(c=>({code:c.code,desc:c.desc,projets:c.projets.length<F.projets.length?c.projets.sort():null}))}));
+}
 const codesMaestro=new Set([...Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsMaestro(p))),...Object.keys(ACT_KARL)]);
 // Descriptions du projet : celles de Maestro, puis celles ajoutées à la main
 // dans Options > Listes (elles ont le dernier mot sur le libellé).
@@ -2285,13 +2330,17 @@ function ouvrirCalendrier(ancre){
 // QUE les projets qui suivent la liste de Karl (projets futurs). Un projet relevé
 // a sa liste Maestro; un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé)
 // offre tout. La ligne le dit à gauche (noteFiltreAct).
+// 2.19.2 : les projets relevés suivent aussi un filtre, par famille et par couple
+// code + description (voir familleProjet). Seul un projet inconnu n'est pas filtré.
 const filtreActSur=proj=>projetFutur(normProjDesc(proj));
 const actChoisie=code=>{const a=listes().act;return !a||a.includes(code)||ACT_TOUJOURS.includes(code);};
-const noteFiltreAct=proj=>!!normProjDesc(proj)&&!filtreActSur(proj);
+const noteFiltreAct=proj=>!!normProjDesc(proj)&&!familleProjet(proj);
 function optC(ci,proj){
   const d=descsProjet(proj);
-  const strict=!!actsMaestro(proj),karl=filtreActSur(proj);
-  const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)&&(!karl||actChoisie(c.act))):actOfferte(c,i));
+  const m=actsMaestro(proj),strict=!!m,fam=familleProjet(proj);
+  // Couple masqué : la description de Maestro fait foi (pas celle ajoutée à la main)
+  const permis=code=>fam==='KARL'?actChoisie(code):!fam||!m[code]||!actMasquee(fam,code,m[code]);
+  const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)&&permis(c.act)):actOfferte(c,i));
   const garde={}; // position retenue pour chaque code décrit (celle de la ligne d'abord)
   if(d)CODES.forEach((c,i)=>{if(d[c.act]&&visible(c,i)&&(garde[c.act]===undefined||i===ci))garde[c.act]=i;});
   return CODES.map((c,i)=>{
@@ -2678,7 +2727,7 @@ function rRows(key){
       <div class="comcell"><input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
         <button type="button" class="btn-km${kmDeLigne(e)?' on':''}" title="Kilomètres parcourus pendant ces heures (registre KM)" onclick="kmLigne('${key}',${i})">🚗${kmDeLigne(e)?' '+kmDeLigne(e).km+' km':''}</button></div>
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
-      ${noteFiltreAct(e.proj)?`<div class="note-filtre" title="Les coches d'Options &gt; Listes &gt; Types d'activité ne s'appliquent qu'aux projets qui suivent la liste de Karl (projets ouverts après G${DERNIER_PROJET_RELEVE}). Ce projet offre sa liste Maestro, ou toutes les activités s'il n'a pas été relevé.">Filtre d'activité non fonctionnel dans ce projet</div>`:''}
+      ${noteFiltreAct(e.proj)?`<div class="note-filtre" title="Ce projet n'a pas été relevé dans Maestro (ADMIN, PAIE, G9999 ou ancien projet) : il offre toutes les activités et les coches d'Options &gt; Listes &gt; Types d'activité ne s'y appliquent pas.">Filtre d'activité non fonctionnel dans ce projet</div>`:''}
       <div class="hcalc${e.deb&&e.deb===e.fin?' hcalc-zero':''}" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
       ${htmlPerdiem(key,i,e)}`;
     row.querySelector('select').value=e.ci;
@@ -4775,11 +4824,19 @@ function lstConstruire(){
         <div class="mnu-lbl" style="margin:0;">${s.titre} <span id="lst-${t}-nb" class="lst-nb"></span></div>
         <div class="lst-actions"><button onclick="lstTout('${t}',true)">Tout</button><button onclick="lstTout('${t}',false)">Aucun</button><button onclick="lstDefaut('${t}')">Par défaut</button></div>
       </div>
-      ${t==='act'?`<div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Liste commune de Karl. Ces coches s'appliquent
-        seulement aux projets qui suivent cette liste (projets ouverts après G${DERNIER_PROJET_RELEVE}). Les projets relevés dans Maestro
-        offrent leur propre liste; les autres (ADMIN, PAIE, anciens projets) offrent toutes les activités.</div>`:''}
+      ${t==='act'?`<div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans Maestro, le même code
+        ne veut pas dire la même chose d'un projet à l'autre (G1401 = Préparation en chantier en installation, Transformateur de puissance en VPO).
+        Les coches vont donc par <b>famille de projets</b> : décocher une activité la cache dans tous les projets de cette famille, et seulement là.
+        Les projets non relevés (ADMIN, PAIE, G9999, anciens projets) offrent toutes les activités.</div>
+      <div class="mnu-lbl" style="margin:8px 0 4px;">Liste de Karl — projets ouverts après G${DERNIER_PROJET_RELEVE}</div>`:''}
       <input type="text" class="lst-filtre" id="lst-${t}-filtre" placeholder="Rechercher (ex. ${s.exemple})" oninput="lstRendre('${t}')">
       <div class="lst-liste" id="lst-${t}"></div>
+      ${t==='act'?`<div class="lst-entete" style="margin-top:14px;">
+        <div class="mnu-lbl" style="margin:0;">Projets actuels (relevés dans Maestro) <span id="lst-fam-nb" class="lst-nb"></span></div>
+        <div class="lst-actions"><button onclick="lstFamTout(null,true)">Tout</button><button onclick="lstFamTout(null,false)">Aucun</button><button onclick="lstFamDefaut()">Par défaut</button></div>
+      </div>
+      <input type="text" class="lst-filtre" id="lst-fam-filtre" placeholder="Rechercher (ex. Thermographie, G1405, G7195)" oninput="lstRendreFamilles()">
+      <div class="lst-liste lst-fam" id="lst-fam"></div>`:''}
       ${s.ajout&&t==='act'?`<div class="lst-ajout">
         <input type="text" id="lst-act-ajout-code" placeholder="Code d'activité (ex. G3105)" maxlength="12">
         <input type="text" id="lst-act-ajout-lbl" placeholder="Description (ex. Ingénierie)" maxlength="60">
@@ -4802,7 +4859,64 @@ function lstConstruire(){
       </div>`:''}`;
   });
 }
-function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);lstRendreActProj();}
+function lstRendreTout(){lstConstruire();Object.keys(LST).forEach(lstRendre);lstRendreActProj();lstRendreFamilles();}
+// ── Coches par famille de projets (voir familleProjet, listes().actMasq) ──
+// Familles et couples qui répondent à la recherche (code, description, famille ou
+// numéro d'un projet de la famille)
+function lstFamVus(){
+  const el=document.getElementById('lst-fam-filtre');
+  const f=((el&&el.value)||'').trim().toLowerCase();
+  return famillesCatalogue().map(F=>{
+    if(!f||F.titre.toLowerCase().includes(f)||F.projets.some(p=>p.toLowerCase()===f))return F;
+    return {...F,items:F.items.filter(it=>it.code.toLowerCase().includes(f)||it.desc.toLowerCase().includes(f))};
+  }).filter(F=>F.items.length);
+}
+function lstRendreFamilles(){
+  const el=document.getElementById('lst-fam');if(!el)return;
+  const vus=lstFamVus();
+  const defil=el.scrollTop;setTimeout(()=>{el.scrollTop=defil;},0);
+  let nbTot=0,nbOn=0;
+  famillesCatalogue().forEach(F=>F.items.forEach(it=>{nbTot++;if(!actMasquee(F.fam,it.code,it.desc))nbOn++;}));
+  el.innerHTML=vus.length?vus.map(F=>{
+    const on=F.items.filter(it=>!actMasquee(F.fam,it.code,it.desc)).length;
+    const nbP=F.projets.length;
+    return `<div class="lst-fam-t">
+        <span>${echapHtml(F.titre)}</span>
+        <span class="lst-nb">${nbP>1?nbP+' projets · ':''}${on} sur ${F.items.length}</span>
+        <span class="lst-fam-a"><button data-fam="${echapHtml(F.fam)}" onclick="lstFamTout(this.dataset.fam,true)">Tout</button><button data-fam="${echapHtml(F.fam)}" onclick="lstFamTout(this.dataset.fam,false)">Aucun</button></span>
+      </div>`+F.items.map(it=>`<label class="lst-o">
+        <input type="checkbox" ${actMasquee(F.fam,it.code,it.desc)?'':'checked'}
+          data-fam="${echapHtml(F.fam)}" data-k="${echapHtml(cleAct(it.code,it.desc))}" onchange="lstFamBasculer(this.dataset.fam,this.dataset.k,this.checked)">
+        <span class="lst-t">${echapHtml(it.code+' — '+it.desc)}</span>
+        ${it.projets?`<span class="lst-tag" title="${echapHtml(it.projets.join(', '))}">${it.projets.length<=3?echapHtml(it.projets.join(', ')):it.projets.length+' projets'}</span>`:''}
+      </label>`).join('');
+  }).join(''):'<div class="mnu-vide" style="padding:10px;">Aucun résultat.</div>';
+  const nb=document.getElementById('lst-fam-nb');if(nb)nb.textContent='('+nbOn+' sur '+nbTot+')';
+}
+function lstFamEnregistrer(){
+  const L=listes();
+  Object.keys(L.actMasq||{}).forEach(f=>{if(!L.actMasq[f].length)delete L.actMasq[f];});
+  if(L.actMasq&&!Object.keys(L.actMasq).length)delete L.actMasq;
+  sauverListes();lstRendreFamilles();lstAppliquer();
+}
+function lstFamBasculer(fam,k,on){
+  const L=listes();L.actMasq=L.actMasq||{};
+  const m=new Set(L.actMasq[fam]||[]);
+  if(on)m.delete(k);else m.add(k);
+  L.actMasq[fam]=[...m];
+  lstFamEnregistrer();
+}
+// fam null = toutes les familles affichées par la recherche
+function lstFamTout(fam,on){
+  const L=listes();L.actMasq=L.actMasq||{};
+  lstFamVus().filter(F=>!fam||F.fam===fam).forEach(F=>{
+    const m=new Set(L.actMasq[F.fam]||[]);
+    F.items.forEach(it=>{const k=cleAct(it.code,it.desc);if(on)m.delete(k);else m.add(k);});
+    L.actMasq[F.fam]=[...m];
+  });
+  lstFamEnregistrer();
+}
+function lstFamDefaut(){delete listes().actMasq;lstFamEnregistrer();}
 // Descriptions d'activités par projet (voir descsProjet)
 function lstRendreActProj(){
   const el=document.getElementById('lst-actproj');if(!el)return;
@@ -5151,7 +5265,9 @@ function fusionnerSauvegarde(localStore,doc,choix){
     const actProj={};
     [lf.actProj||{},ll.actProj||{}].forEach(src=>Object.keys(src).forEach(p=>{actProj[p]=Object.assign(actProj[p]||{},src[p]);}));
     if(Object.keys(actProj).length)ll.actProj=actProj;
-    if(perso.length||actPerso.length||ll.actProj)store[LISTES_KEY]=JSON.stringify(ll);
+    // Activités masquées par famille : celles de cet appareil, sinon celles du fichier
+    if(!ll.actMasq&&lf.actMasq)ll.actMasq=lf.actMasq;
+    if(perso.length||actPerso.length||ll.actProj||ll.actMasq)store[LISTES_KEY]=JSON.stringify(ll);
   }catch(e){}
   // Registre KM manuel: trajets réunis, véhicule de cet appareil gardé
   try{
@@ -5631,7 +5747,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.19.1-beta';
+const APP_VERSION='2.19.2-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

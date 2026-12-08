@@ -451,6 +451,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 .jshd.isam{background:rgba(154,107,0,.10);border-left-color:var(--or);}
 .jshd.isam .jsdate{color:var(--or);}
 /* Perdiem sur la ligne d'heures: grisé tant qu'il n'est pas choisi */
+.note-filtre{grid-column:1/3;font-size:11.5px;font-style:italic;color:var(--gris-mid);line-height:1.3;cursor:help;}
 .eperdiem{grid-column:5/-1;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;align-items:center;}
 .eperdiem .pd{border:1.5px solid var(--gris-brd);background:var(--gris-bg);color:var(--gris-mid);opacity:.75;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}
 .eperdiem .pd:hover{opacity:1;border-color:var(--marine-mid);}
@@ -1620,11 +1621,74 @@ const ACT_PROJETS=(()=>{
   t.G7415={G8101:'Matériel et services'};   // toutes les activités de main-d'œuvre sont fermées
   t.GDDA={70009:'Salaires - Administration',73050:"Frais d'hébergement",73150:'Frais de repas',73200:'Frais de déplacement'};
   t.GDDAMTL={70009:'Salaires - Administration',73150:'Frais de représentation',73200:'Frais de déplacement'};
+  // 2e passe (7 déc 2026, soir) : projets plus anciens encore ouverts, tirés des
+  // dossiers de contrats modifiés en 2025-2026 et vérifiés un par un dans Maestro.
+  // Mêmes gabarits; écarts notés. G7208 et G5276 (anciennes chartes de 40+
+  // activités) ne sont PAS ici : ils gardent le menu complet.
+  g('G7359 G7358 G7356 G7350 G7338 G7332 G7327 G7326 G7314 G7289 G7288 G7282 G7265 G7263 G7262 G7254 G7233 G7231 '+
+    'G7215 G7214 G7213 G7166 G7156 G7004 G6960','INSTALLATION');
+  g('G7360 G7355 G7354 G7352 G7351 G7349 G7347 G7345 G7343 G7342 G7339 G7336 G7331 G7325 G7319 G7317 G7316 G7309 '+
+    'G7306 G7303 G7302 G7301 G7300 G7298 G7297 G7296 G7293 G7284 G7280 G7276 G7273 G7272 G7270 G7259 G7235 G7234 '+
+    'G7230 G7221 G7219 G7209 G7165 G7154 G7153 G7135 G7124 G7068 G6964 G6800','ENTRETIEN');
+  g('G7357 G7329 G7324 G7323 G7322 G7311 G7310 G7294 G7291 G7277 G7274 G7271 G7258 G7257 G7255 G7251 G7248 G7243 '+
+    'G7242 G7241 G7239 G7228 G7227 G7198 G7163 G7162 G7147 G7143 G7138 G7131 G7118 G7074 G7071 G7054 G7024 '+
+    'G6974 G6959 G6850 G6824','VPO');
+  g('G7340','APPEL');
+  g('G6920','ETUDES');
+  g('G7344 G7260','MESURAGE');
+  'G7341 G7334 G7333 G7318 G7308 G7299 G7269 G7267 G7266 G7224 G7200 G7150 G7149 G7085 G7082'.split(' ')
+    .forEach(p=>t[p]=['ETUDES',{G1408:null}]);
+  t.G6834=['ETUDES',{G1408:null,G1401:'Étude de mise en service'}];
+  t.G7132=t.G7057=['VPO',{G1410:'Autres'}];
+  t.G7148=['VPO',{G1401:'Transformateur de courant',G1402:'Transformateur de tension'}];
+  t.G6884=['VPO',{G1410:'Armoire',G1411:'CT/PT',G1412:'Run de câble',G1413:'Installation'}];
+  t.G7250={G1201:'Gestion',G8101:'Matériel et services'};
+  // G7195 : une activité par usine du client. Leurs noms dans Maestro sont des
+  // noms de lieux : libellé neutre ici (page publique). Pas de G8101 (complétée).
+  t.G7195={G1201:'Gestion',G1401:'Entretien',G1402:'Usine (site 1)',G1403:'Usine (site 2)',G1404:'Usine (site 3)',
+    G1405:'Usine (site 4)',G1406:'Usine (site 5)',G1407:'Usine (site 6)'};
+  t.G7115={...ACT_BASE,G1202:'Préparation en atelier',G1203:'Préparation de MES',G1401:'Transformateur de puissance',
+    G1402:'Transformateur de mesure',G1403:'Disjoncteur',G1404:'Modélisation Easy Power',G1405:'Fabrication étiquettes',
+    G1406:'Prise de données HQ',G1407:'Étude Arc-Flash',G1408:'Étude Court-Circuit',G1409:'Étude Coordination'};
+  t.G6793={...ACT_BASE,G1202:'Commande matériaux',G1401:'Relevés en chantier',G1402:'Étude protection & réglages',
+    G1403:'Programmation',G1404:'Travaux en chantier',G1405:'Essais électriques',G1406:'Dessins et ingénierie'};
+  t.G6743={...ACT_BASE,G1101:'Mobilisation/Démobilisation (transport)',G1801:'Relevés',G1802:'Analyse de faisabilité',
+    G1803:'Dessiner unifilaire préliminaire',G1804:"Plan d'implantation préliminaire",G1805:'Dimensionnement appareillages',
+    G1806:'Étude de court-circuit',G1807:"Étude d'écoulement de puissance",G1808:'Évaluation budgétaire des scénarios',
+    G1809:'Évaluation des délais de réalisation'};
+  t.G6015={G1101:'Mobilisation/Démobilisation (transport)',G8101:'Matériel et services'};
   return t;
 })();
+// Liste commune des PROJETS FUTURS, reçue de Karl-Andrew Francoeur (Excel
+// « Activités Maestro », 7 déc 2026). Numérotation différente des projets actuels
+// (ex. G1204 = « Préparation en chantier » ici, « Commande matériaux » sur les
+// projets d'installation actuels) : elle ne s'applique qu'à un chantier G####
+// absent de ACT_PROJETS. Toutes ne sont pas ouvertes sur chaque projet (selon son
+// gabarit), mais G1401 Entretien l'est toujours (Gabriel). G8101 ajouté : valide
+// sur tous les projets (achats).
+const ACT_KARL={G1101:'Temps de transport',G1201:'Gestion',G1202:'Préparation en atelier',G1203:'Commande matériaux',
+  G1204:'Préparation en chantier',G1301:'Formation',G1401:'Entretien',G1402:'Thermographie',G1403:"Analyse d'huile",
+  G1404:'Installation',G1405:'Dessins',G1406:'Ingénierie',G1407:'Essais électriques',G1408:'Relevés au chantier',
+  G1409:'Modélisation Easy Power',G1410:'Étude court-circuit',G1411:'Étude de coordination',G1412:'Étude arc-flash',
+  G1413:'Fabrication des étiquettes',G1414:'Pose des étiquettes',G1415:'Transformateur de puissance',
+  G1416:'Transformateur de mesure',G1417:'Disjoncteur',G1418:'Relais',G1419:'Sectionneur',G1420:'Malt',
+  G1421:'Parafoudre',G1422:'Banc de batteries',G1423:'Jeux de barres',G1424:'Câbles',G1425:'Autres équipements',
+  G1426:'Prise de données client',G1427:'Programmation',G1428:'Extraction données',G1429:'Étude protection & réglages',
+  G1430:'Réception transformateur',G1431:'Investigation',G1432:'Essais électriques préliminaires',G1433:'Réparations',
+  G1434:'Essais finaux',G1435:"Traitement de l'huile",G1436:'Renvoi équipement',G2901:'Rapport',G8101:'Matériel et services',
+  G9201:'Extras'};
+// Projet futur = numéro plus grand que le dernier projet relevé (G7435 le 7 déc
+// 2026). PAS « tout G#### absent du relevé » : des projets plus anciens sont
+// encore ouverts dans Maestro (ex. G7274, G7200, G6800) avec l'ANCIENNE
+// numérotation : ceux relevés à la 2e passe sont dans ACT_PROJETS, les autres
+// gardent le menu complet. G9999 = « Projets divers ».
+const DERNIER_PROJET_RELEVE=7435;
+const projetFutur=p=>/^G\d{4}$/.test(p)&&p!=='G9999'&&+p.slice(1)>DERNIER_PROJET_RELEVE&&!ACT_PROJETS[p];
 // { code: description } des activités Maestro du projet, ou null si inconnu
 function actsMaestro(proj){
-  const def=ACT_PROJETS[normProjDesc(proj)];
+  const p=normProjDesc(proj);
+  if(projetFutur(p))return {...ACT_KARL};
+  const def=ACT_PROJETS[p];
   if(!def)return null;
   if(typeof def==='object'&&!Array.isArray(def))return {...def};
   const [gab,ecarts]=Array.isArray(def)?def:[def,null];
@@ -1632,7 +1696,7 @@ function actsMaestro(proj){
   Object.entries(ecarts||{}).forEach(([c,d])=>{if(d===null)delete r[c];else r[c]=d;});
   return r;
 }
-const codesMaestro=new Set(Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsMaestro(p))));
+const codesMaestro=new Set([...Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsMaestro(p))),...Object.keys(ACT_KARL)]);
 // Descriptions du projet : celles de Maestro, puis celles ajoutées à la main
 // dans Options > Listes (elles ont le dernier mot sur le libellé).
 function descsProjet(proj){
@@ -1668,6 +1732,11 @@ const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(
   ||(c.parProjet&&(codesMaestro.has(c.act)||Object.values(listes().actProj||{}).some(m=>m&&m[c.act])));
 const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
 const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
+const activitesKarlCatalogue=()=>{
+  const perso=new Set((listes().actPerso||[]).map(a=>a.code+'|'+a.lbl));
+  return [...Object.entries(ACT_KARL).map(([code,d])=>({code,lbl:code+' — '+d})),
+    ...activitesCatalogue().filter(c=>perso.has(c.code+'|'+c.lbl))];
+};
 function premierCiAffiche(){const i=CODES.findIndex((c,i)=>actAffichee(c,-1,i));return i<0?0:i;}
 // Projets déjà utilisés dans les lignes d'heures de la semaine affichée (2.18,
 // demande de Gabriel : « seulement pour la semaine actuelle »), du plus utilisé
@@ -2212,10 +2281,17 @@ function ouvrirCalendrier(ancre){
 // les coches d'Options > Listes (l'employé n'a plus à deviner). L'activité déjà
 // choisie sur la ligne reste affichée même si le projet ne l'a pas (avertissement
 // avant l'envoi).
+// 2.19.1 (Gabriel) : les coches d'Options > Listes > Types d'activité ne filtrent
+// QUE les projets qui suivent la liste de Karl (projets futurs). Un projet relevé
+// a sa liste Maestro; un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé)
+// offre tout. La ligne le dit à gauche (noteFiltreAct).
+const filtreActSur=proj=>projetFutur(normProjDesc(proj));
+const actChoisie=code=>{const a=listes().act;return !a||a.includes(code)||ACT_TOUJOURS.includes(code);};
+const noteFiltreAct=proj=>!!normProjDesc(proj)&&!filtreActSur(proj);
 function optC(ci,proj){
   const d=descsProjet(proj);
-  const strict=!!actsMaestro(proj);
-  const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)):actAffichee(c,ci,i));
+  const strict=!!actsMaestro(proj),karl=filtreActSur(proj);
+  const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)&&(!karl||actChoisie(c.act))):actOfferte(c,i));
   const garde={}; // position retenue pour chaque code décrit (celle de la ligne d'abord)
   if(d)CODES.forEach((c,i)=>{if(d[c.act]&&visible(c,i)&&(garde[c.act]===undefined||i===ci))garde[c.act]=i;});
   return CODES.map((c,i)=>{
@@ -2233,7 +2309,7 @@ function rafraichirActProjet(key,i){
   const sel=row&&row.querySelector('select[data-actproj]');
   const avant=sel?sel.dataset.actproj:'';
   if(normProjDesc(avant)===normProjDesc(e.proj))return;
-  if(descsProjet(avant)||descsProjet(e.proj))rRows(key);
+  if(descsProjet(avant)||descsProjet(e.proj)||noteFiltreAct(avant)!==noteFiltreAct(e.proj))rRows(key);
 }
 
 // ══ PERDIEM SUR LES LIGNES D'HEURES (2.13) ══════════════════════════════════
@@ -2602,6 +2678,7 @@ function rRows(key){
       <div class="comcell"><input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
         <button type="button" class="btn-km${kmDeLigne(e)?' on':''}" title="Kilomètres parcourus pendant ces heures (registre KM)" onclick="kmLigne('${key}',${i})">🚗${kmDeLigne(e)?' '+kmDeLigne(e).km+' km':''}</button></div>
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
+      ${noteFiltreAct(e.proj)?`<div class="note-filtre" title="Les coches d'Options &gt; Listes &gt; Types d'activité ne s'appliquent qu'aux projets qui suivent la liste de Karl (projets ouverts après G${DERNIER_PROJET_RELEVE}). Ce projet offre sa liste Maestro, ou toutes les activités s'il n'a pas été relevé.">Filtre d'activité non fonctionnel dans ce projet</div>`:''}
       <div class="hcalc${e.deb&&e.deb===e.fin?' hcalc-zero':''}" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
       ${htmlPerdiem(key,i,e)}`;
     row.querySelector('select').value=e.ci;
@@ -4667,7 +4744,9 @@ const echapHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const sansDoublon=l=>{const v=new Set();return l.filter(p=>!v.has(p.code)&&v.add(p.code));};
 const LST={
   proj:    {catalogue:()=>projetsCatalogue(), defaut:()=>projParDefaut(), projets:true},
-  act:     {catalogue:activitesCatalogue, defaut:()=>activitesCatalogue().map(c=>c.code), toujours:ACT_TOUJOURS},
+  // 2.19.1 : la liste de Karl (seuls les projets futurs suivent ces coches, voir
+  // filtreActSur), plus les activités ajoutées à la main. Même clé listes().act.
+  act:     {catalogue:activitesKarlCatalogue, defaut:()=>activitesKarlCatalogue().map(c=>c.code), toujours:ACT_TOUJOURS},
   // Activités dont les lignes affichent les boutons de perdiem (voir actPerdiem)
   perdiem: {catalogue:activitesCatalogue, defaut:()=>PERDIEM_DEFAUT.slice()},
   facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_MAESTRO]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
@@ -4696,6 +4775,9 @@ function lstConstruire(){
         <div class="mnu-lbl" style="margin:0;">${s.titre} <span id="lst-${t}-nb" class="lst-nb"></span></div>
         <div class="lst-actions"><button onclick="lstTout('${t}',true)">Tout</button><button onclick="lstTout('${t}',false)">Aucun</button><button onclick="lstDefaut('${t}')">Par défaut</button></div>
       </div>
+      ${t==='act'?`<div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Liste commune de Karl. Ces coches s'appliquent
+        seulement aux projets qui suivent cette liste (projets ouverts après G${DERNIER_PROJET_RELEVE}). Les projets relevés dans Maestro
+        offrent leur propre liste; les autres (ADMIN, PAIE, anciens projets) offrent toutes les activités.</div>`:''}
       <input type="text" class="lst-filtre" id="lst-${t}-filtre" placeholder="Rechercher (ex. ${s.exemple})" oninput="lstRendre('${t}')">
       <div class="lst-liste" id="lst-${t}"></div>
       ${s.ajout&&t==='act'?`<div class="lst-ajout">
@@ -5549,7 +5631,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.19.0-beta';
+const APP_VERSION='2.19.1-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

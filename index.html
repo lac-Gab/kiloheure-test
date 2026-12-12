@@ -273,6 +273,28 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .bord-lien:hover td{background:rgba(212,55,28,.06);}
 .bord-sec{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--marine);margin:18px 0 8px;}
 .bord-note{font-size:11px;color:var(--gris-mid);margin-top:8px;line-height:1.5;}
+/* Tableau de bord, onglet Heures (2.20.2) : trois cartes, un grand chiffre chacune */
+.bord-cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px;}
+.bord-carte{border:1px solid var(--gris-brd);border-radius:8px;padding:14px 16px;background:var(--input-bg);}
+.bc-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--gris-mid);}
+.bc-val{font-size:28px;font-weight:800;color:var(--marine);margin:4px 0 8px;line-height:1.1;}
+.bc-sous{font-size:12px;color:var(--gris-mid);margin-top:8px;}
+.bc-barre{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--gris-brd);}
+.bc-barre.bc-fine{height:6px;margin-top:4px;}
+.bc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--texte);margin-top:6px;}
+.bc-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;}
+.bc-s{background:var(--marine);} .bc-d{background:#E8A33D;} .bc-x{background:var(--rouge);} .bc-b{background:var(--succes);}
+.bc-cg{margin-top:10px;} .bc-cg-t{display:flex;justify-content:space-between;font-size:13px;color:var(--texte);}
+.bc-cg-t b{color:var(--marine);}
+.bc-lien{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--rouge);}
+.bord-aide{margin-top:16px;font-size:12px;color:var(--gris-mid);line-height:1.55;}
+.bord-aide summary{cursor:pointer;font-weight:700;color:var(--marine);}
+.bord-aide p{margin-top:6px;}
+/* Import des anciens envois (2.20.2) */
+.imp-tbl{width:100%;border-collapse:collapse;font-size:12.5px;}
+.imp-tbl th{text-align:left;font-size:11px;color:var(--gris-mid);border-bottom:1px solid var(--gris-brd);padding:4px 6px;}
+.imp-tbl td{padding:4px 6px;border-bottom:1px solid var(--gris-brd);}
+.imp-tbl tr.imp-non td{color:var(--gris-mid);}
 .bord-mois{display:flex;flex-direction:column;gap:4px;}
 .bm-l{display:grid;grid-template-columns:40px 1fr 62px 70px 70px;align-items:center;gap:8px;font-size:12px;}
 .bm-m{font-weight:700;color:var(--gris-mid);text-transform:capitalize;}
@@ -1270,6 +1292,21 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           <input type="file" id="sauv-fichier" accept=".kiloheure,.json,application/json" style="display:none" onchange="importerDonnees(this.files[0]);this.value='';">
         </div>
         <div id="sauv-derniere" class="sauv-derniere"></div>
+        <!-- 2.20.2 : reprendre les semaines envoyées avant que l'application garde l'historique -->
+        <div class="mnu-lbl" style="margin-top:22px;">Importer mes anciens envois</div>
+        <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
+          Choisissez les fichiers déjà envoyés à la paie : <b>KiloHeure_….xlsx</b> (heures et primes) et
+          <b>Factures_….pdf</b> (dépenses et photos des pièces). Chaque semaine qui n'est pas encore dans l'application
+          est ajoutée, marquée envoyée. Une semaine déjà présente n'est jamais modifiée. Vous verrez la liste avant d'importer.
+          <span class="seul-ordi">Les fichiers sont dans le dossier <code>Donnees\Archives</code> à côté de KiloHeure, et dans Téléchargements pour les plus anciens.</span>
+        </div>
+        <div class="sauv-btns">
+          <button class="btn bpr sauv-btn" onclick="document.getElementById('imp-fichiers').click()">Choisir des fichiers</button>
+          <button class="btn bgh sauv-btn seul-ordi" onclick="document.getElementById('imp-dossier').click()">Choisir un dossier (ex. Archives)</button>
+          <input type="file" id="imp-fichiers" multiple accept=".xlsx,.pdf,application/pdf" style="display:none" onchange="importerAnciensEnvois(this.files);this.value='';">
+          <input type="file" id="imp-dossier" webkitdirectory multiple style="display:none" onchange="importerAnciensEnvois(this.files);this.value='';">
+        </div>
+        <div id="imp-etat" class="sauv-derniere"></div>
         <div class="seul-tel">
           <div class="mnu-lbl" style="margin-top:22px;">Copies faites avant chaque nouvelle version</div>
           <div style="font-size:12px;color:var(--gris-mid);margin-bottom:12px;line-height:1.6;">
@@ -2259,7 +2296,7 @@ function majVerrou(){
   const nb=envois.length>1?` (${envois.length} envois)`:'';
   const b=document.getElementById('bandeau-envoi');
   if(b)b.innerHTML=!de?'':v
-    ?`<div class="envoi-bandeau"><span><strong>Semaine envoyée à la paie</strong> le ${libEnvoi(de.ts)}${nb}. Elle est verrouillée pour éviter une modification par erreur.</span>
+    ?`<div class="envoi-bandeau"><span><strong>Semaine envoyée à la paie</strong> le ${libEnvoi(de.ts)}${nb}. Elle est verrouillée pour éviter une modification par erreur.${de.importe?`<br><em>Reprise d'un ancien envoi (${echapHtml((de.fichiers||[]).join(', '))}). Les heures de début et de fin sont reconstituées : seuls les totaux du fichier envoyé comptent.</em>`:''}</span>
        <button class="btn bgh" onclick="deverrouillerSemaine()">Modifier quand même</button></div>`
     :`<div class="envoi-bandeau modif"><span><strong>Semaine déjà envoyée</strong> le ${libEnvoi(de.ts)}${nb}. Vous la modifiez : la paie n'aura les changements que si vous la renvoyez.</span></div>`;
   const r=document.getElementById('rev-envoi');
@@ -5947,6 +5984,247 @@ function rechercher(q){
         ${x.sous?`<div class="mi-sub">${echapHtml(x.sous)}</div>`:''}</div></div>`).join('');
 }
 
+// ══ IMPORT DES ANCIENS ENVOIS (2.20.2, demande de Gabriel, 12 déc 2026) ══════
+// Les semaines envoyées avant que l'application garde son historique n'existent
+// que dans les fichiers envoyés : KiloHeure_*.xlsx (heures et primes) et
+// Factures_*.pdf (sommaire des dépenses + une page par pièce justificative).
+// On les relit pour remplir le tableau de bord, la recherche et l'historique.
+// Règles (données vers l'avant, rien ne se perd) :
+//  - une semaine qui a déjà quelque chose dans l'application n'est JAMAIS touchée;
+//  - plusieurs versions d'un même envoi : « CORRIGE » d'abord, sinon la plus récente;
+//  - le Excel ne donne que des heures, pas l'heure de début : on reconstitue
+//    07:00 puis à la suite (00:00 pour la portion « suite après minuit »).
+//    Les totaux, taux, projets, activités et primes sont exacts;
+//  - dépenses : celles du PDF (avec leurs photos); sans PDF, celles du Excel;
+//  - la semaine est notée envoyée (importe:true), donc verrouillée.
+const TAUX_IMPORT={A:'Simple',B:'Demi',C:'Double'};
+const REPAS_IMPORT={RPDEJ:'dej',RPDIN:'din',RPSOU:'sou',RPJOU:'jou',PELOI:'peloi'};
+const dimancheDe=k=>{const[y,m,d]=k.split('-').map(Number);const x=new Date(y,m-1,d);x.setDate(d-x.getDay());return fmt(x);};
+const hhmm=min=>p2(Math.floor(min/60)%24)+':'+p2(Math.round(min%60));
+// Lignes d'un fichier KiloHeure_*.xlsx envoyé (format Maestro, 26 colonnes)
+function lireExcelEnvoye(buf){
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
+  if(!r.length||!/date/i.test(String(r[0][0]))||!/heures/i.test(String(r[0][19]||'')))return null;
+  return r.slice(1).filter(l=>l[0] instanceof Date&&!isNaN(l[0])).map(l=>({
+    // Minuit local, parfois 23:59:59 la veille selon l'arrondi de SheetJS : +12 h donne le bon jour
+    date:fmt(new Date(l[0].getTime()+12*3600e3)),
+    prime:String(l[4]||'').trim().toUpperCase(),proj:String(l[6]||'').trim(),act:String(l[7]||'').trim(),
+    grp:String(l[8]||'').trim(),taux:String(l[18]||'').trim().toUpperCase(),qte:+l[19]||0,
+    banque:String(l[20])==='1',com:String(l[25]||'').trim()}));
+}
+// Texte d'une page PDF avec positions (pdf.js)
+async function itemsPage(page){
+  return (await page.getTextContent()).items.filter(it=>it.str&&it.str.trim())
+    .map(it=>({s:it.str.trim(),x:it.transform[4],y:it.transform[5]}));
+}
+const RE_MONT=/^-?\d[\d\s]*[.,]\d\d\s*\$$/;
+const lireMont=s=>parseFloat(String(s).replace(/[\s$]/g,'').replace(',','.'))||0;
+// Sommaire « DÉTAIL DES DÉPENSES » : colonnes repérées par leurs titres, une
+// ligne par montant; chaque bout de texte va à la ligne dont le montant est le
+// plus proche en hauteur (les descriptions longues passent sur plusieurs lignes).
+function lireSommaireFactures(it){
+  const t=s=>it.find(i=>i.s===s);
+  const hD=t('DATE'),hP=t('PRIME'),hA=t('ACTIVITÉ'),hM=t('MONTANT'),hDe=t('DESCRIPTION'),hPi=t('PIÈCES');
+  if(!hD||!hM||!hPi)return null;
+  const yH=hM.y,entre=(a,b)=>it.filter(i=>Math.abs(i.y-yH)<20&&/^NO/.test(i.s)&&i.x>a&&i.x<b).map(i=>i.x)[0];
+  const xProj=hP&&hA?entre(hP.x,hA.x):null,xNoF=hA?entre(hA.x,hM.x):null;
+  const cols=[['date',hD.x],['prime',hP&&hP.x],['proj',xProj],['act',hA&&hA.x],['noF',xNoF],['mont',hM.x],['desc',hDe&&hDe.x],['pieces',hPi.x]]
+    .filter(c=>c[1]!=null).sort((a,b)=>a[1]-b[1]);
+  const col=x=>{let c=cols[0][0];cols.forEach(k=>{if(x>=k[1]-4)c=k[0];});return c;};
+  const tot=it.find(i=>/^TOTAL/.test(i.s)&&i.y<yH);
+  const corps=it.filter(i=>i.y<yH-6&&(!tot||i.y>tot.y+4));
+  const ancres=corps.filter(i=>col(i.x)==='mont'&&RE_MONT.test(i.s)).sort((a,b)=>b.y-a.y);
+  const rows=ancres.map(a=>({y:a.y,date:'',prime:'',proj:'',act:'',noF:'',mont:lireMont(a.s),desc:''}));
+  corps.forEach(i=>{
+    const c=col(i.x);if(c==='mont'||c==='pieces'||!rows.length)return;
+    let r=rows[0];rows.forEach(x=>{if(Math.abs(x.y-i.y)<Math.abs(r.y-i.y))r=x;});
+    if(c==='date')r.date+=i.s; else r[c]=(r[c]?r[c]+' ':'')+i.s;
+  });
+  return rows.map(r=>{Object.keys(r).forEach(k=>{if(r[k]==='—')r[k]='';});
+    r.date=(r.date.match(/\d{4}-\d{2}-\d{2}/)||[''])[0];return r;}).filter(r=>r.date);
+}
+// Un fichier Factures_*.pdf : dépenses du sommaire + photo de chaque pièce
+async function lireFacturesPdf(buf,nomFichier){
+  const pdf=await pdfjsLib.getDocument({data:buf}).promise;
+  const lignes=[],pieces=[];let derniere=null;
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p),it=await itemsPage(page);
+    const som=lireSommaireFactures(it);
+    if(som){lignes.push(...som);continue;}
+    const txt=it.map(i=>i.s).join(' | ');
+    const d=(txt.match(/\d{4}-\d{2}-\d{2}/)||[])[0],m=it.find(i=>RE_MONT.test(i.s));
+    const piedSeul=!m&&/Semaine du/.test(txt)&&it.length<=3;
+    // Ancien format : la photo peut déborder sur une page qui n'a que le pied de page
+    const cle=piedSeul&&derniere?derniere:{date:d||'',mont:m?lireMont(m.s):null,n:pieces.length+1,pages:[]};
+    if(cle!==derniere){pieces.push(cle);derniere=cle;}
+    cle.pages.push(p);
+  }
+  return {lignes,pieces,pdf,nom:nomFichier};
+}
+async function imagePagePdf(pdf,p){
+  const page=await pdf.getPage(p),vp=page.getViewport({scale:1.6});
+  const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+  await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+  return cv.toDataURL('image/jpeg',0.85);
+}
+// Semaine « principale » d'un fichier : celle où tombent le plus de ses lignes
+function semaineDuFichier(dates){
+  const n={};dates.forEach(d=>{const w=dimancheDe(d);n[w]=(n[w]||0)+1;});
+  return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b))[0]||null;
+}
+function choisirVersion(liste){
+  return liste.slice().sort((a,b)=>(/CORRIGE/i.test(b.nom)-/CORRIGE/i.test(a.nom))||(b.ts-a.ts))[0];
+}
+// Analyse sans rien écrire : ce qui serait ajouté, semaine par semaine
+async function analyserAnciensEnvois(fichiers){
+  const xl=[],pdfs=[],ignores=[];
+  for(const f of fichiers){
+    const nom=f.name||'',ts=f.lastModified||0,buf=await f.arrayBuffer();
+    try{
+      if(/\.xlsx$/i.test(nom)&&/kiloheure/i.test(nom)){const l=lireExcelEnvoye(buf);if(l&&l.length){xl.push({nom,ts,lignes:l,sem:semaineDuFichier(l.map(x=>x.date))});continue;}}
+      if(/\.pdf$/i.test(nom)&&/^factures/i.test(nom)){const r=await lireFacturesPdf(buf,nom);
+        const ds=[...r.lignes.map(x=>x.date),...r.pieces.map(x=>x.date)].filter(Boolean);
+        if(ds.length){pdfs.push({...r,ts,sem:semaineDuFichier(ds)});continue;}}
+    }catch(e){console.warn('import',nom,e);}
+    ignores.push(nom);
+  }
+  stockerSemCourante();
+  const parSem={};
+  const grouper=(l,k)=>l.forEach(x=>{(parSem[x.sem]=parSem[x.sem]||{xl:[],pdf:[]})[k].push(x);});
+  grouper(xl,'xl');grouper(pdfs,'pdf');
+  const semaines=Object.keys(parSem).sort().map(wk=>{
+    const g=parSem[wk],x=g.xl.length?choisirVersion(g.xl):null,p=g.pdf.length?choisirVersion(g.pdf):null;
+    const existe=!semVide(sems[wk]);
+    const h=x?x.lignes.filter(l=>!l.prime&&l.taux!=='P').reduce((s,l)=>s+l.qte,0):0;
+    const dep=p?p.lignes.reduce((s,l)=>s+l.mont,0):x?x.lignes.filter(l=>(l.prime&&!REPAS_IMPORT[l.prime]&&l.prime!=='TELEC')||(!l.prime&&l.taux==='P')).reduce((s,l)=>s+l.qte,0):0;
+    return {wk,x,p,existe,h,dep,nbPhotos:p?p.pieces.length:0,versions:g.xl.length+g.pdf.length};
+  });
+  return {semaines,ignores};
+}
+// Type de dépense d'une facture importée : deviné d'après sa prime, SANS appliquer
+// la grille (appliquerCatDep changerait le projet ou l'activité envoyés). Sans
+// prime (anciennes versions), pas de type : elle ne doit pas passer pour « Autre ».
+function typerImportee(f){
+  if(f.cat==='autre')return;
+  f.cat=f.prime?devinerCatDep(f):'';
+}
+// Construit la semaine (même forme que sems[wk]) à partir du Excel et du PDF choisis
+async function construireSemaineImportee(s,lignesXl){
+  const jrs=[];const dim=new Date(s.wk+'T00:00:00');
+  for(let i=0;i<7;i++){const d=new Date(dim);d.setDate(dim.getDate()+i);const dw=d.getDay();
+    jrs.push({key:fmt(d),date:new Date(d),lbl:JF[dw]+' '+d.getDate()+' '+MO[d.getMonth()],isDim:dw===0,isSam:dw===6});}
+  const en={},fa=[];let id=0,tel=0;const repasEnAttente=[],depXl=[];
+  // 1) heures, jour par jour, à la suite à partir de 07:00
+  const parJour={};
+  (lignesXl||[]).forEach(l=>{
+    if(!l.prime&&l.taux!=='P')(parJour[l.date]=parJour[l.date]||[]).push(l);
+    else if(REPAS_IMPORT[l.prime])repasEnAttente.push(l);
+    else if(l.prime==='TELEC')tel+=l.qte;
+    else depXl.push(l);
+  });
+  Object.entries(parJour).forEach(([d,ls])=>{
+    let cur=7*60;const apres=ls.filter(l=>/apr[eè]s minuit/i.test(l.com));
+    let nuit=0;apres.forEach(l=>{nuit+=Math.round(l.qte*60);});cur=Math.max(cur,nuit);
+    let deb0=0;
+    en[d]=ls.map(l=>{
+      const min=Math.round(l.qte*60),am=/apr[eè]s minuit/i.test(l.com);
+      const deb=am?deb0:cur;if(am)deb0+=min;else cur+=min;
+      return {ci:ciActivite(l.act),act:l.act,proj:l.proj,taux:l.banque?'Simple':(TAUX_IMPORT[l.taux]||'Simple'),
+        deb:hhmm(deb),fin:hhmm(deb+min),bq:l.banque,com:l.com.replace(/\s*[—-]?\s*suite apr[eè]s minuit/i,''),
+        repas:{},grp:l.grp,prime:'',importe:true};
+    }).sort((a,b)=>a.deb.localeCompare(b.deb));
+  });
+  // 2) primes de repas et d'éloignement : sur la ligne du même jour et du même projet
+  let repasPerdus=0;
+  repasEnAttente.forEach(l=>{
+    const ls=en[l.date]||[];if(!ls.length){repasPerdus++;return;}
+    const e=ls.find(x=>normProj(x.proj)===normProj(l.proj))||ls[0];e.repas[REPAS_IMPORT[l.prime]]=true;
+  });
+  // 3) dépenses : le PDF (avec ses photos), sinon le Excel (sans photo)
+  if(s.p){
+    const pieces=s.p.pieces.slice();
+    for(const r of s.p.lignes){
+      const f={id:++id,type:'prime',date:r.date,proj:r.proj?normProj(r.proj):'',prime:/^autre$/i.test(r.prime)?'':r.prime.toUpperCase(),
+        act:r.act,noF:r.noF,mont:r.mont.toFixed(2),desc:r.desc,four:'',fichiers:[],isKm:false,importe:true};
+      if(/^autre$/i.test(r.prime)){f.cat='autre';f.justif=r.desc;}
+      // Photos : les pièces du même jour et du même montant, dans l'ordre
+      for(let i=0;i<pieces.length;){
+        const pc=pieces[i];
+        if(pc.date===r.date&&(pc.mont==null||Math.abs(pc.mont-r.mont)<0.005)){
+          for(const pg of pc.pages)f.fichiers.push(await enregistrerPiece({name:`${s.p.nom} — page ${pg}`,type:'image/jpeg',
+            data:await imagePagePdf(s.p.pdf,pg),isPdfPage:true,pdfName:`${s.p.nom} — pièce ${pc.n}`}));
+          pieces.splice(i,1);
+        } else i++;
+      }
+      typerImportee(f);fa.push(f);
+    }
+    // Pièces sans ligne au sommaire (rare) : gardées sur une dépense à part
+    for(const pc of pieces){
+      const f={id:++id,type:'prime',date:pc.date||s.wk,proj:'',prime:'',act:'',noF:'',mont:pc.mont!=null?pc.mont.toFixed(2):'',
+        desc:'Pièce du PDF sans ligne au sommaire',four:'',fichiers:[],isKm:false,importe:true};
+      for(const pg of pc.pages)f.fichiers.push(await enregistrerPiece({name:`${s.p.nom} — page ${pg}`,type:'image/jpeg',
+        data:await imagePagePdf(s.p.pdf,pg),isPdfPage:true,pdfName:`${s.p.nom} — pièce ${pc.n}`}));
+      fa.push(f);
+    }
+  } else {
+    depXl.forEach(l=>{const f={id:++id,type:'prime',date:l.date,proj:normProj(l.proj),prime:l.prime,act:l.act,noF:'',
+      mont:l.qte.toFixed(2),desc:l.com,four:'',fichiers:[],isKm:false,importe:true};typerImportee(f);fa.push(f);});
+  }
+  const heures=Object.values(en).flat().reduce((t,e)=>t+(hCalc(e.deb,e.fin)||0),0);
+  const fichiers=[s.x&&s.x.nom,s.p&&s.p.nom].filter(Boolean);
+  return {jours:jrs,entr:en,facts:fa,fid:id,kmTrips:[],
+    envois:[{ts:Math.max(s.x?s.x.ts:0,s.p?s.p.ts:0)||Date.now(),dossier:'',heures:+heures.toFixed(2),
+      depenses:+fa.reduce((t,f)=>t+(parseFloat(f.mont)||0),0).toFixed(2),importe:true,fichiers}],
+    importe:{ts:Date.now(),fichiers,telec:tel||null,repasSansHeures:repasPerdus}};
+}
+// Les lignes d'un Excel peuvent déborder sur la semaine voisine (anciens fichiers
+// du lundi au dimanche) : chaque ligne va dans la semaine de SA date.
+function lignesParSemaine(liste){
+  const out={};
+  liste.forEach(s=>{if(s.x)s.x.lignes.forEach(l=>{(out[dimancheDe(l.date)]=out[dimancheDe(l.date)]||[]).push(l);});});
+  return out;
+}
+async function importerAnciensEnvois(fichiers){
+  fichiers=Array.from(fichiers||[]).filter(f=>/\.(xlsx|pdf)$/i.test(f.name||''));
+  if(!fichiers.length){alert('Choisissez des fichiers KiloHeure_….xlsx ou Factures_….pdf déjà envoyés.');return;}
+  const zone=document.getElementById('imp-etat');if(zone)zone.textContent=`Lecture de ${fichiers.length} fichier(s)…`;
+  let a;try{a=await analyserAnciensEnvois(fichiers);}catch(e){if(zone)zone.textContent='';alert('Lecture impossible : '+e.message);return;}
+  if(zone)zone.textContent='';
+  const nouv=a.semaines.filter(s=>!s.existe&&(s.x||s.p));
+  const lib=s=>{const d=new Date(s.wk+'T00:00:00'),f=new Date(d);f.setDate(d.getDate()+6);return `${d.getDate()} ${MO[d.getMonth()]} au ${f.getDate()} ${MO[f.getMonth()]} ${f.getFullYear()}`;};
+  const html=`<div style="font-size:13px;line-height:1.55;max-height:50vh;overflow:auto;">
+    ${a.semaines.length?`<table class="imp-tbl"><tr><th>Semaine</th><th>Heures</th><th>Dépenses</th><th>Photos</th><th></th></tr>
+      ${a.semaines.map(s=>`<tr class="${s.existe?'imp-non':''}"><td>${lib(s)}</td><td>${s.h?s.h.toLocaleString('fr-CA')+' h':'—'}</td>
+        <td>${s.dep?s.dep.toFixed(2)+' $':'—'}</td><td>${s.nbPhotos||'—'}</td>
+        <td>${s.existe?'déjà dans l\'application : gardée telle quelle':'à ajouter'}${s.versions>2?` (${s.versions} fichiers, version la plus récente)`:''}</td></tr>`).join('')}</table>`:''}
+    ${a.ignores.length?`<p style="margin-top:8px;color:var(--gris-mid);">Non reconnus (ignorés) : ${a.ignores.map(echapHtml).join(', ')}</p>`:''}
+    <p style="margin-top:10px;">Les semaines ajoutées seront marquées <b>envoyées</b> et verrouillées. Les heures de début et de fin sont
+    reconstituées (07:00 puis à la suite) : les totaux, taux, projets, activités et primes sont ceux du fichier envoyé.
+    Vos fichiers ne sont pas modifiés.</p></div>`;
+  if(!nouv.length){await dialogue('Importer mes anciens envois',html+'<p style="margin-top:8px;"><b>Rien à ajouter.</b></p>',[{texte:'Fermer',valeur:0,principal:true}]);return;}
+  const r=await dialogue(`Importer ${nouv.length} semaine(s)?`,html,[{texte:'Annuler',valeur:0},{texte:`Importer ${nouv.length} semaine(s)`,valeur:1,principal:true}]);
+  if(!r.valeur)return;
+  if(zone)zone.textContent='Importation… (les photos des factures prennent quelques secondes)';
+  stockerSemCourante();
+  // Lignes Excel redistribuées par date, seulement pour les semaines ajoutées
+  const parSemL=lignesParSemaine(nouv),cibles=new Set(nouv.map(s=>s.wk));
+  Object.keys(parSemL).forEach(wk=>{if(!cibles.has(wk)&&semVide(sems[wk])&&!a.semaines.some(s=>s.wk===wk))cibles.add(wk);});
+  let n=0;
+  for(const wk of [...cibles].sort()){
+    if(!semVide(sems[wk]))continue; // filet : jamais par-dessus une semaine existante
+    const s=a.semaines.find(x=>x.wk===wk)||{wk,x:null,p:null};
+    const sem=await construireSemaineImportee(s,parSemL[wk]||[]);
+    if(!Object.keys(sem.entr).length&&!sem.facts.length)continue;
+    sems[wk]=sem;n++;
+  }
+  chargerSemCourante();assurerSemaine();
+  if(typeof autoSave==='function')autoSave();
+  try{rSem();}catch(e){}
+  if(zone)zone.textContent=`${n} semaine(s) importée(s) le ${new Date().toLocaleString('fr-CA')}.`;
+  alert(`${n} semaine(s) ajoutée(s). Elles sont dans le tableau de bord, la recherche et le calendrier (marquées envoyées).`);
+}
+
 // ══ TABLEAU DE BORD (6 déc 2026) ═════════════════════════════════════════════
 // Cumuls de l'année, toutes semaines confondues. Les montants de perdiem sont
 // ceux de REPAS_INFO (non confirmés par la paie) : affichés comme estimation.
@@ -6027,21 +6305,36 @@ function mnuBord(){
     const cg=conges();
     const vacDroit=cg.vacSem!=null?cg.vacSem*5:null, malDroit=cg.malJours!=null?cg.malJours:null;
     const vacJ=s.vacH/8, malJ=s.malH/8;
-    const reste=(u,d)=>d==null?'droit non indiqué (Options › Utilisateur)':`sur ${d.toLocaleString('fr-CA')} — reste ${(d-u).toLocaleString('fr-CA',{maximumFractionDigits:1})} j`;
+    // 2.20.2 (Gabriel : « trop d'information en même temps ») : trois cartes simples,
+    // un grand chiffre chacune; les explications sont repliées sous « Comment c'est calculé ».
+    const nb=(v,d=1)=>(+v||0).toLocaleString('fr-CA',{maximumFractionDigits:d});
+    const parts=[['Simple',s.simple,'bc-s'],['Demi',s.demi,'bc-d'],['Double',s.double,'bc-x'],['Banque',s.banque,'bc-b']].filter(p=>p[1]>0);
+    const totB=parts.reduce((t,p)=>t+p[1],0)||1;
+    const barre=parts.length?`<div class="bc-barre">${parts.map(p=>`<span class="${p[2]}" style="width:${(p[1]/totB*100).toFixed(1)}%"></span>`).join('')}</div>
+      <div class="bc-leg">${parts.map(p=>`<span><i class="${p[2]}"></i>${p[0]} ${nb(p[1])}</span>`).join('')}</div>`:'';
+    const repas=[[s.repas.dej,'déj.'],[s.repas.din,'dîn.'],[s.repas.sou,'soup.'],[s.repas.jou,'journ. compl.'],[s.repas.peloi,'nuit(s) d\'éloign.']].filter(r=>r[0]).map(r=>`${r[0]} ${r[1]}`).join(' · ');
+    const conge=(nom,u,d,cls)=>`<div class="bc-cg"><div class="bc-cg-t"><span>${nom}</span><b>${nb(u)} j${d!=null?` / ${nb(d)} j`:''}</b></div>
+      ${d!=null?`<div class="bc-barre bc-fine"><span class="${cls}" style="width:${Math.min(100,d?u/d*100:0).toFixed(1)}%"></span></div>`:''}</div>`;
+    const sansDroit=vacDroit==null||malDroit==null;
     corps=`
-    <div class="bord-sec">Heures</div>
-    <div class="recap-taux">${tuile(s.heures.toFixed(1),'heures travaillées','rtx-tot')}${tuile(s.simple.toFixed(1),'Simple')}${tuile(s.demi.toFixed(1),'Demi','rtx-demi')}${tuile(s.double.toFixed(1),'Double','rtx-dbl')}${tuile(s.banque.toFixed(1),'mises en banque','rtx-bq')}</div>
-    <div class="bord-note">${s.jours.size} journée(s) travaillée(s) · ${s.semEnvoyees} semaine(s) envoyée(s) à la paie sur ${s.semAvecHeures} avec des heures.
-      « Mises en banque » = heures <b>déposées</b> pendant la période; le solde est dans l'onglet Banque d'heures.</div>
-    <div class="bord-sec">Vacances et maladie</div>
-    <div class="recap-taux">${tuile(vacJ.toLocaleString('fr-CA',{maximumFractionDigits:1})+' j','vacances utilisées '+reste(vacJ,vacDroit),'rtx-bq')}${tuile(malJ.toLocaleString('fr-CA',{maximumFractionDigits:1})+' j','maladie utilisée '+reste(malJ,malDroit),'rtx-dbl')}</div>
-    <div class="bord-note">Comptées à 8 h par jour. Vacances : lignes sur l'activité 21110 ou dont le commentaire contient « vacance ». Maladie : commentaire qui contient « maladie » ou « malade ».
-      Le droit annuel se règle dans Options › Utilisateur. Estimation personnelle : le talon de paie fait foi.</div>
-    <div class="bord-sec">Perdiem (estimation)</div>
-    <div class="recap-taux">${tuile(s.perdiem.toFixed(2)+' $','total estimé','rtx-tot')}${tuile(s.repas.dej,'déjeuners')}${tuile(s.repas.din,'dîners')}${tuile(s.repas.sou,'soupers')}${s.repas.jou?tuile(s.repas.jou,'journées complètes'):''}${tuile(s.repas.peloi,'nuits d\'éloignement','rtx-bq')}</div>
-    <div class="bord-note">Montants utilisés : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (à confirmer avec la paie). L'éloignement est compté en nuits, sans montant.</div>
+    <div class="bord-cartes">
+      <div class="bord-carte"><div class="bc-tit">Heures travaillées</div><div class="bc-val">${nb(s.heures)} h</div>
+        ${barre}<div class="bc-sous">${s.jours.size} jour(s) · ${s.semEnvoyees}/${s.semAvecHeures} semaine(s) envoyée(s)</div></div>
+      <div class="bord-carte"><div class="bc-tit">Perdiem (estimation)</div><div class="bc-val">${s.perdiem.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})} $</div>
+        <div class="bc-sous">${repas||'aucun repas'}</div></div>
+      <div class="bord-carte"><div class="bc-tit">Congés</div>
+        ${conge('Vacances',vacJ,vacDroit,'bc-b')}${conge('Maladie',malJ,malDroit,'bc-x')}
+        ${sansDroit?`<a href="#" class="bc-lien" onclick="event.preventDefault();fermerFenetre('bord');ouvrirMenu();mnuTab('user');document.getElementById('opt-vac').scrollIntoView({block:'center'})">Indiquer mon droit annuel</a>`:''}</div>
+    </div>
     <div class="bord-sec">Mois par mois</div>
-    ${htmlBordMois(s,an,moisMax)}`;
+    ${htmlBordMois(s,an,moisMax)}
+    <details class="bord-aide"><summary>Comment c'est calculé</summary>
+      <p><b>Heures</b> : lignes avec des heures dans la période. « Banque » = heures <b>déposées</b>; le solde est dans l'onglet Banque d'heures.</p>
+      <p><b>Perdiem</b> : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (à confirmer avec la paie). L'éloignement est compté en nuits, sans montant.</p>
+      <p><b>Congés</b> : 8 h = 1 jour. Vacances : activité 21110 ou commentaire contenant « vacance ». Maladie : commentaire contenant « maladie » ou « malade ».
+        Le droit annuel se règle dans Options › Utilisateur${vacDroit!=null?` (vacances : ${nb(vacDroit)} j, reste ${nb(vacDroit-vacJ)} j`:''}${vacDroit!=null&&malDroit!=null?`; maladie : reste ${nb(malDroit-malJ)} j)`:vacDroit!=null?')':''}.</p>
+      <p>Estimation personnelle : le talon de paie fait foi.</p>
+    </details>`;
   } else if(o==='banque'){
     corps=`<div class="bord-sec">Banque d'heures</div>${htmlBanque()}`;
   } else if(o==='km'){
@@ -6215,7 +6508,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.20.1-beta';
+const APP_VERSION='2.20.2-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

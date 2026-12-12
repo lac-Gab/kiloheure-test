@@ -2525,14 +2525,16 @@ function repasVus(e){
 // samedi « comme le dimanche »). La paie ajuste au besoin, comme pour le dimanche.
 const jourDouble=j=>!!(j&&(j.isDim||j.isSam));
 const TROIS_REPAS=['dej','din','sou'];
-// Montant de la journée complète: déduit par addition (20 + 23 + 40), à confirmer avec la paie
+// Montant de la journée complète: addition des trois repas confirmés (20 + 23 + 40)
 const MONT_JOU=83;
 const REPAS_INFO={
   dej:  {nom:'Déjeuner',    prime:'RPDEJ',mont:20,desc:'Prime déjeuner — 20 $',titre:'Si début de travail avant 6 h 30 — 20 $'},
   din:  {nom:'Dîner',       prime:'RPDIN',mont:23,desc:'Prime dîner — 23 $',titre:'23 $'},
   sou:  {nom:'Souper',      prime:'RPSOU',mont:40,desc:'Prime souper — 40 $',titre:'Si retour après 19 h — 40 $'},
   jou:  {nom:'Journée complète',prime:'RPJOU',mont:MONT_JOU,desc:'Prime journée complète — '+MONT_JOU+' $',titre:'Déjeuner + dîner + souper — '+MONT_JOU+' $'},
-  peloi:{nom:'Éloignement', prime:'PELOI',mont:0, desc:'Prime d’éloignement',titre:'PELOI — 1 par nuit couchée; non applicable pour les projets HQ'},
+  // Montants confirmés par Gabriel le 12 déc 2026 : déjeuner 20, dîner 23, souper 40, éloignement 45 $ la nuit.
+  // Affichage seulement : le Excel envoie le code avec la quantité 1, la paie applique le montant.
+  peloi:{nom:'Éloignement', prime:'PELOI',mont:45,desc:'Prime d’éloignement — 45 $',titre:'PELOI — 45 $ par nuit couchée; non applicable pour les projets HQ'},
 };
 // Activités qui donnent droit au perdiem par défaut (modifiable dans Options > Listes)
 const PERDIEM_DEFAUT=['G1101','G1301','G1401','G1402','G1403'];
@@ -2814,12 +2816,12 @@ function updPerdiem(key){
   const primes=primesDuJour(key), repas=primes.filter(r=>NOMS[r.prime]);
   const pris={peloi:primes.some(r=>r.prime==='PELOI')};
   const lignes=repas.map(r=>NOMS[r.prime]+' '+r.mont+' $');
-  const total=repas.reduce((s,r)=>s+r.mont,0);
+  const total=repas.reduce((s,r)=>s+r.mont,0)+(pris.peloi?REPAS_INFO.peloi.mont:0);
   if(!total&&!pris.peloi){ el.innerHTML=''; el.className=''; return; }
   el.className='jtot jtot-per';
   el.innerHTML=`<div class="jtot-left">
       ${lignes.map(x=>`<span class="jtot-item">${x}</span>`).join('')}
-      ${pris.peloi?'<span class="jtot-item jtot-bq">Éloignement (PELOI) : <strong>1 nuit</strong></span>':''}
+      ${pris.peloi?`<span class="jtot-item jtot-bq">Éloignement (PELOI) : <strong>1 nuit</strong> ${REPAS_INFO.peloi.mont} $</span>`:''}
     </div>
     <div class="jtot-right">Total perdiem : <strong>${total.toFixed(2)} $</strong></div>`;
 }
@@ -3285,7 +3287,7 @@ function calcSommaireSem(){
     (entr[j.key]||[]).forEach(e=>{const h=hCalc(e.deb,e.fin);if(!h)return;hj+=h;
       if(e.bq)t.Banque+=h;else if(t[e.taux]!==undefined)t[e.taux]+=h;});
     if(hj){t.tot+=hj;t.jours++;}
-    primesDuJour(j.key).forEach(r=>{if(r.prime==='PELOI')t.peloi++;else if(r.mont){t.perdiem+=r.mont;t.repas++;}});
+    primesDuJour(j.key).forEach(r=>{if(r.prime==='PELOI'){t.peloi++;t.perdiem+=REPAS_INFO.peloi.mont;}else if(r.mont){t.perdiem+=r.mont;t.repas++;}});
   });
   facts.forEach(f=>{if(f.isKm)return;const m=parseFloat(f.mont);if(!m)return;t.dep+=m;t.nbDep++;if(f.cat==='autre')t.autres++;});
   const tg=document.getElementById('ttog'),tv=document.getElementById('tval');
@@ -6330,7 +6332,7 @@ function mnuBord(){
     ${htmlBordMois(s,an,moisMax)}
     <details class="bord-aide"><summary>Comment c'est calculé</summary>
       <p><b>Heures</b> : lignes avec des heures dans la période. « Banque » = heures <b>déposées</b>; le solde est dans l'onglet Banque d'heures.</p>
-      <p><b>Perdiem</b> : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (à confirmer avec la paie). L'éloignement est compté en nuits, sans montant.</p>
+      <p><b>Perdiem</b> : déjeuner 20 $, dîner 23 $, souper 40 $, journée complète ${MONT_JOU} $ (20 + 23 + 40), éloignement ${REPAS_INFO.peloi.mont} $ par nuit.</p>
       <p><b>Congés</b> : 8 h = 1 jour. Vacances : activité 21110 ou commentaire contenant « vacance ». Maladie : commentaire contenant « maladie » ou « malade ».
         Le droit annuel se règle dans Options › Utilisateur${vacDroit!=null?` (vacances : ${nb(vacDroit)} j, reste ${nb(vacDroit-vacJ)} j`:''}${vacDroit!=null&&malDroit!=null?`; maladie : reste ${nb(malDroit-malJ)} j)`:vacDroit!=null?')':''}.</p>
       <p>Estimation personnelle : le talon de paie fait foi.</p>
@@ -6508,7 +6510,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.20.2-beta';
+const APP_VERSION='2.20.3-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

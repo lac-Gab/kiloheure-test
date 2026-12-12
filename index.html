@@ -102,6 +102,19 @@ body.dark .jshd{background:var(--marine-lt);}
 /* Toggle mode sombre */
 .dark-toggle{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:7px 14px;cursor:pointer;font-size:15px;color:#fff;transition:all .2s;line-height:1;}
 .dark-toggle:hover{background:rgba(255,255,255,.2);}
+/* Barre de recherche de l'en-tête (2.20.1) */
+.hdr-rech{position:relative;flex:0 1 340px;min-width:180px;display:flex;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:0 6px 0 12px;}
+.hdr-rech:focus-within{background:#fff;border-color:#fff;}
+.hdr-rech-ico{font-size:13px;opacity:.85;}
+.hdr-rech input{flex:1;min-width:0;background:transparent!important;border:none!important;outline:none;color:#fff;font-size:13.5px;padding:8px 8px!important;font-family:inherit;box-shadow:none!important;}
+.hdr-rech input::placeholder{color:rgba(255,255,255,.65);}
+.hdr-rech:focus-within input{color:#1B2A4A;}
+.hdr-rech:focus-within input::placeholder{color:#8a94a6;}
+.hdr-rech input::-webkit-search-cancel-button{display:none;}
+.hdr-rech-x{visibility:hidden;background:none;border:none;color:inherit;cursor:pointer;font-size:13px;padding:4px 6px;color:#8a94a6;}
+.rech-pop{display:none;position:absolute;top:calc(100% + 8px);right:0;width:min(560px,92vw);max-height:70vh;overflow-y:auto;background:var(--card-bg);color:var(--texte);border:1px solid var(--gris-brd);border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.35);padding:10px 12px;z-index:2500;text-align:left;}
+.rech-pop.open{display:block;}
+.rech-cpt{font-size:12px;color:var(--gris-mid);margin-bottom:6px;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'Segoe UI',Arial,sans-serif;background:var(--gris-bg);color:var(--texte);min-height:100vh;font-size:14px;}
 
@@ -584,10 +597,19 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 .paie-email a{font-size:13px;font-weight:700;color:var(--marine);text-decoration:none;}
 .paie-email a:hover{text-decoration:underline;}
 
+/* Sommaire de la semaine (Heures & Factures, 2.20.1) */
+.som-sem{border:1px solid var(--gris-brd);border-radius:6px;padding:10px 14px;margin:0 0 14px;background:var(--input-bg);}
+.som-tit{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--gris-mid);margin-bottom:8px;}
+.som-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;}
+.som-t b{display:block;font-size:17px;color:var(--marine);}
+.som-t span{font-size:11.5px;color:var(--gris-mid);}
+#som-bas .som-sem{margin:14px 0 0;}
+
 /* ══ Menu Options ══ */
-.mnu-overlay{display:none;position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:2000;align-items:flex-start;justify-content:center;padding:60px 16px 16px;}
+.mnu-overlay{display:none;position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:2000;align-items:flex-start;justify-content:center;padding:28px 16px 16px;}
 .mnu-overlay.open{display:flex;}
-.mnu-panel{background:var(--card-bg);border-radius:8px;width:100%;max-width:620px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.35);overflow:hidden;}
+/* 2.20.1 : fenêtres plus grandes (demande de Gabriel; avant 620 px × 80 %) */
+.mnu-panel{background:var(--card-bg);border-radius:8px;width:100%;max-width:980px;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 12px 48px rgba(0,0,0,.35);overflow:hidden;}
 .mnu-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--gris-brd);}
 .mnu-titre{font-size:16px;font-weight:800;color:var(--marine);letter-spacing:.3px;}
 .mnu-close{background:none;border:none;font-size:16px;cursor:pointer;color:var(--gris-mid);padding:4px 8px;}
@@ -676,6 +698,13 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
   .hdr-div{display:none;}
   .hdr-ttl .ht2{display:none;}
   .hdr-usr{font-size:11px;padding:5px 10px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  /* Téléphone : la recherche prend toute une ligne sous le logo et les boutons;
+     ses résultats couvrent la largeur de l'écran. 16 px : évite le zoom d'iOS. */
+  .hdr{flex-wrap:wrap;}
+  .hdr-rech{order:10;flex:1 1 100%;min-width:0;}
+  .hdr-rech input{font-size:16px;padding:10px 8px!important;}
+  .rech-pop{left:0;right:0;width:auto;max-height:65vh;}
+  .rech-item{padding:12px 10px;}
 
   /* Layout */
   .pg{padding:0 14px;}
@@ -855,7 +884,17 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
     <div class="hdr-div"></div>
     <div class="hdr-ttl"><div class="ht1">KiloHeure</div><div class="ht2">Feuille de temps — Export Maestro</div></div>
     <div class="hdr-sep"></div>
-    <button class="dark-toggle" id="rech-btn" onclick="ouvrirRecherche()" title="Rechercher dans toutes vos semaines">🔎</button>
+    <!-- 2.20.1 : vraie barre de recherche (avant : bouton 🔎 qui ouvrait une fenêtre).
+         Sur un petit écran, elle passe sur sa propre ligne sous le logo. -->
+    <div class="hdr-rech" id="hdr-rech">
+      <span class="hdr-rech-ico">🔎</span>
+      <input type="search" id="rech-txt" autocomplete="off" enterkeyhint="search"
+        placeholder="Rechercher : projet, fournisseur, commentaire…"
+        oninput="rechercher(this.value)" onfocus="if(this.value.trim())rechercher(this.value)"
+        onkeydown="if(event.key==='Escape'){fermerRecherche();this.blur();}">
+      <button type="button" class="hdr-rech-x" id="rech-x" onclick="viderRecherche()" title="Effacer">✕</button>
+      <div class="rech-pop" id="rech-pop"><div id="rech-res"></div></div>
+    </div>
     <button class="dark-toggle" id="bord-btn" onclick="ouvrirBord()" title="Tableau de bord">📊</button>
     <button class="dark-toggle" id="menu-btn" onclick="ouvrirMenu()" title="Options">⚙</button>
     <button class="dark-toggle" id="dark-btn" onclick="togDark()" title="Mode sombre / clair">🌙</button>
@@ -933,6 +972,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <div id="bandeau-envoi"></div>
       <div id="rappel-sauv"></div>
       <div class="copie-sem"><button type="button" class="btn bgh" id="btn-copier-sem" onclick="copierSemainePrec()" title="Reprend les lignes d'heures de la dernière semaine saisie dans les journées encore vides">📋 Copier la semaine précédente</button></div>
+      <div id="som-haut"></div>
       <div class="tabs">
         <button class="tabbtn active" id="tbh" onclick="swTab('h')">Heures travaillées <span class="tcnt" id="cnh">0</span></button>
         <button class="tabbtn" id="tbf" onclick="swTab('f')">Factures &amp; Remboursements <span class="tcnt" id="cnf">0</span></button>
@@ -1002,6 +1042,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
         <!-- Avec plusieurs dépenses, la liste est longue : retour en haut d'un clic -->
         <button class="btn-haut" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Retour en haut de la page</button>
       </div>
+      <div id="som-bas"></div>
       <div class="navbtns">
         <!-- 2.20 (Nicolas) : plus de bouton « Retour » ici; les étapes du haut sont cliquables -->
         <button class="btn bsave" id="btn-save3" data-sauv onclick="sauvegarder(this)">
@@ -1075,21 +1116,9 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 
 <!-- ══ RECHERCHE et TABLEAU DE BORD : fenêtres à part, ouvertes par l'en-tête
      (sortis des Options le 6 déc 2026, demande de Gabriel) ══ -->
-<div id="rech-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerFenetre('rech')">
-  <div class="mnu-panel">
-    <div class="mnu-head"><span class="mnu-titre">🔎 Rechercher dans toutes vos semaines</span>
-      <button class="mnu-close" onclick="fermerFenetre('rech')">✕</button></div>
-    <div class="mnu-body">
-        <input type="text" id="rech-txt" placeholder="Ex: Petro-Canada, G7274, hôtel, Coaticook…" oninput="rechercher(this.value)"
-          style="width:100%;padding:11px 12px;font-size:14px;border:1.5px solid var(--gris-brd);border-radius:3px;margin-bottom:10px;background:var(--input-bg);color:var(--texte);font-family:inherit;">
-        <div style="font-size:11px;color:var(--gris-mid);margin-bottom:10px;">Heures (projet, activité, commentaire), factures (fournisseur, description, numéro, montant) et trajets du registre KM. Cliquez un résultat pour ouvrir sa semaine.</div>
-        <div id="rech-res"></div>
-    </div>
-  </div>
-</div>
 <div id="bord-overlay" class="mnu-overlay" onclick="if(event.target===this)fermerFenetre('bord')">
   <div class="mnu-panel">
-    <div class="mnu-head"><span class="mnu-titre">📊 Tableau de bord</span>
+    <div class="mnu-head"><span class="mnu-titre"><button id="bord-retour" class="btn bgh" style="display:none;padding:5px 10px;font-size:12px;margin-right:8px;" onclick="fermerFenetre('bord')">← Options</button>📊 Tableau de bord</span>
       <span style="display:flex;gap:8px;align-items:center;"><select id="bord-an" data-sans-ts="1" onchange="mnuBord()" style="width:auto;padding:6px 10px;font-size:13px;"></select>
       <button class="mnu-close" onclick="fermerFenetre('bord')">✕</button></span></div>
     <div class="mnu-body"><div id="bord-contenu"></div></div>
@@ -1108,7 +1137,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <button class="mnu-tab" data-tab="user" onclick="mnuTab('user')">Utilisateur</button>
       <button class="mnu-tab" data-tab="hheures" onclick="mnuTab('hheures')">Historique heures</button>
       <!-- 2.20 : « Historique factures » remplacé par l'onglet Dépenses du tableau de bord (📊) -->
-      <button class="mnu-tab" data-tab="dep-bord" onclick="fermerMenu();__bord.onglet='dep';ouvrirBord()">Dépenses 📊</button>
+      <button class="mnu-tab" data-tab="dep-bord" onclick="ouvrirDepensesDuMenu()">Dépenses 📊</button>
       <button class="mnu-tab" data-tab="registrekm" onclick="mnuTab('registrekm')">Registre KM</button>
       <button class="mnu-tab" data-tab="driversnote" onclick="mnuTab('driversnote')">Driversnote</button>
       <button class="mnu-tab" data-tab="listes" onclick="mnuTab('listes')">Listes</button>
@@ -1141,13 +1170,14 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           <label><input type="radio" name="saisie-point" value="hm" onchange="setSaisie('point',this.value)"> heures et minutes — <code>9.3</code> = 9 h 30, <code>9.25</code> = 9 h 25, <code>9.03</code> = 9 h 03</label>
           <label><input type="radio" name="saisie-point" value="dec" onchange="setSaisie('point',this.value)"> heures décimales — <code>9.5</code> = 9 h 30, <code>9.25</code> = 9 h 15, <code>9.3</code> = 9 h 18</label>
         </div>
-        <div class="saisie-opt">
-          <div class="saisie-titre">Arrondir l'heure :</div>
-          <label><input type="radio" name="saisie-arrondi" value="15" onchange="setSaisie('arrondi',this.value)"> au quart d'heure le plus proche (recommandé)</label>
-          <label><input type="radio" name="saisie-arrondi" value="5" onchange="setSaisie('arrondi',this.value)"> aux 5 minutes</label>
-          <label><input type="radio" name="saisie-arrondi" value="1" onchange="setSaisie('arrondi',this.value)"> pas d'arrondi (minute exacte)</label>
-        </div>
+        <div style="font-size:12px;color:var(--gris-mid);margin:-4px 0 10px;">L'heure est toujours arrondie au quart d'heure le plus proche.</div>
         <div id="saisie-apercu" class="saisie-apercu"></div>
+        <div class="mnu-lbl" style="margin-top:22px;">Sommaire de la semaine (Heures &amp; Factures)</div>
+        <div class="saisie-opt">
+          <label><input type="radio" name="opt-somm" value="haut" onchange="setPosSommaire(this.value)"> en haut de la page</label>
+          <label><input type="radio" name="opt-somm" value="bas" onchange="setPosSommaire(this.value)"> en bas de la page</label>
+          <label><input type="radio" name="opt-somm" value="cache" onchange="setPosSommaire(this.value)"> ne pas l'afficher</label>
+        </div>
         <div class="mnu-lbl" style="margin-top:22px;">Perdiem</div>
         <div class="saisie-opt">
           <label><input type="checkbox" id="opt-repas-jou" onchange="setRepasJou(this.checked)"> Regrouper déjeuner + dîner + souper en une seule
@@ -2605,11 +2635,13 @@ function champHeure(k,i,champ,val){
 //  point  : 'hm'  → le point/la virgule sépare heures et minutes (9.3 = 9 h 30,
 //                   un seul chiffre après le séparateur = dizaines de minutes)
 //           'dec' → heures décimales (9.5 = 9 h 30, 9.25 = 9 h 15)
-//  arrondi: 15 (quart d'heure, défaut), 5 ou 1 minute(s)
+//  arrondi: toujours 15 (quart d'heure) depuis la 2.20.1 (demande de Gabriel).
+//           Le choix 5 min / minute exacte a été retiré; une ancienne valeur
+//           gardée dans le store est ignorée (pas effacée).
 const SAISIE_KEY='kiloheure_saisie_heures';
 function reglagesSaisie(){
   let r={};try{r=JSON.parse(stGet(SAISIE_KEY)||'{}')||{};}catch(e){}
-  return {point:r.point==='dec'?'dec':'hm',arrondi:[1,5,15].includes(+r.arrondi)?+r.arrondi:15};
+  return {point:r.point==='dec'?'dec':'hm',arrondi:15};
 }
 function setSaisie(champ,val){
   const r=reglagesSaisie();r[champ]=champ==='arrondi'?+val:val;
@@ -2620,6 +2652,7 @@ function majSaisieOptions(){
   document.querySelectorAll('input[name=saisie-point]').forEach(x=>x.checked=x.value===r.point);
   document.querySelectorAll('input[name=saisie-arrondi]').forEach(x=>x.checked=+x.value===r.arrondi);
   const oj=document.getElementById('opt-repas-jou');if(oj)oj.checked=regrouperJou();
+  const ps=posSommaire();document.querySelectorAll('input[name=opt-somm]').forEach(x=>x.checked=x.value===ps);
   const vac=document.getElementById('opt-vac'),mal=document.getElementById('opt-mal'),cg=conges();
   if(vac&&document.activeElement!==vac)vac.value=cg.vacSem==null?'':cg.vacSem;
   if(mal&&document.activeElement!==mal)mal.value=cg.malJours==null?'':cg.malJours;
@@ -3198,7 +3231,51 @@ function updC(){
   let h=0;jours.forEach(j=>{(entr[j.key]||[]).forEach(e=>{if(hCalc(e.deb,e.fin))h++;});});
   document.getElementById('cnh').textContent=h;
   document.getElementById('cnf').textContent=facts.length;
+  majSommaireSem();
 }
+
+// ── Sommaire de la semaine (2.20.1, demande de Gabriel) ──
+// En haut ou en bas de Heures & Factures, au choix (Options > Utilisateur,
+// clé kiloheure_sommaire_pos : 'haut' (défaut), 'bas' ou 'cache').
+// Lecture seule : mêmes calculs que l'envoi (hCalc, primesDuJour), rien n'est modifié.
+const SOMM_KEY='kiloheure_sommaire_pos';
+function posSommaire(){const v=stGet(SOMM_KEY);return v==='bas'||v==='cache'?v:'haut';}
+function setPosSommaire(v){stSet(SOMM_KEY,v);majSommaireSem();majSaisieOptions();}
+function calcSommaireSem(){
+  const t={tot:0,Simple:0,Demi:0,Double:0,Banque:0,jours:0,perdiem:0,repas:0,peloi:0,dep:0,nbDep:0,autres:0,tel:0};
+  jours.forEach(j=>{
+    let hj=0;
+    (entr[j.key]||[]).forEach(e=>{const h=hCalc(e.deb,e.fin);if(!h)return;hj+=h;
+      if(e.bq)t.Banque+=h;else if(t[e.taux]!==undefined)t[e.taux]+=h;});
+    if(hj){t.tot+=hj;t.jours++;}
+    primesDuJour(j.key).forEach(r=>{if(r.prime==='PELOI')t.peloi++;else if(r.mont){t.perdiem+=r.mont;t.repas++;}});
+  });
+  facts.forEach(f=>{if(f.isKm)return;const m=parseFloat(f.mont);if(!m)return;t.dep+=m;t.nbDep++;if(f.cat==='autre')t.autres++;});
+  const tg=document.getElementById('ttog'),tv=document.getElementById('tval');
+  if(tg&&tg.checked)t.tel=parseFloat(tv&&tv.value)||0;
+  return t;
+}
+function majSommaireSem(){
+  const haut=document.getElementById('som-haut'),bas=document.getElementById('som-bas');
+  if(!haut||!bas)return;
+  const pos=posSommaire();
+  haut.innerHTML='';bas.innerHTML='';
+  if(pos==='cache')return;
+  const t=calcSommaireSem(),h=v=>(Math.round(v*100)/100).toLocaleString('fr-CA'),
+    d=v=>v.toLocaleString('fr-CA',{minimumFractionDigits:2,maximumFractionDigits:2})+' $';
+  const taux=['Simple','Demi','Double','Banque'].filter(k=>t[k]).map(k=>`${k} ${h(t[k])}`).join(' · ')||'aucune heure';
+  (pos==='bas'?bas:haut).innerHTML=`<div class="som-sem"><div class="som-tit">Sommaire de la semaine</div><div class="som-grid">
+    <div class="som-t"><b>${h(t.tot)} h</b><span>${t.jours} jour${t.jours>1?'s':''} · ${taux}</span></div>
+    <div class="som-t"><b>${d(t.perdiem)}</b><span>perdiem (${t.repas} repas)${t.peloi?` · ${t.peloi} nuit${t.peloi>1?'s':''} d'éloignement`:''}</span></div>
+    <div class="som-t"><b>${d(t.dep)}</b><span>${t.nbDep} dépense${t.nbDep>1?'s':''}${t.autres?` · ${t.autres} « Autre » à la main`:''}</span></div>
+    <div class="som-t"><b>${t.tel?d(t.tel):'—'}</b><span>cellulaire</span></div>
+  </div></div>`;
+}
+// Une saisie (heure, taux, montant, cellulaire…) ne refait pas toute la page :
+// on recalcule le sommaire au prochain affichage.
+let __sommTimer=0;
+document.addEventListener('input',ev=>{if(ev.target.closest&&ev.target.closest('#step3')){cancelAnimationFrame(__sommTimer);__sommTimer=requestAnimationFrame(majSommaireSem);}});
+document.addEventListener('change',ev=>{if(ev.target.closest&&ev.target.closest('#step3')){cancelAnimationFrame(__sommTimer);__sommTimer=requestAnimationFrame(majSommaireSem);}});
 function upF(id,f,v){const x=facts.find(x=>x.id===id);if(x)x[f]=v;}
 function delFact(id){facts=facts.filter(f=>f.id!==id);rFacts();}
 
@@ -5049,12 +5126,22 @@ function ouvrirMenu(){
   document.getElementById('menu-overlay').classList.add('open');
   mnuRefresh();
 }
-function fermerMenu(){document.getElementById('menu-overlay').classList.remove('open');fermerFenetre('rech');fermerFenetre('bord');}
-function fermerFenetre(n){const o=document.getElementById(n+'-overlay');if(o)o.classList.remove('open');}
-function ouvrirRecherche(){
-  document.getElementById('rech-overlay').classList.add('open');
-  const r=document.getElementById('rech-txt');rechercher(r.value);setTimeout(()=>r.focus(),50);
+function fermerMenu(){__bordDuMenu=false;majRetourOptions();document.getElementById('menu-overlay').classList.remove('open');fermerFenetre('rech');fermerFenetre('bord');}
+// Le tableau de bord ouvert par « Dépenses » des Options revient aux Options quand
+// on le ferme (2.20.1 : avant, les Options disparaissaient et il fallait tout rouvrir).
+let __bordDuMenu=false;
+function fermerFenetre(n){const o=document.getElementById(n+'-overlay');if(o)o.classList.remove('open');
+  if(n==='bord'&&__bordDuMenu){__bordDuMenu=false;majRetourOptions();ouvrirMenu();}}
+function majRetourOptions(){const b=document.getElementById('bord-retour');if(b)b.style.display=__bordDuMenu?'':'none';}
+function ouvrirDepensesDuMenu(){
+  document.getElementById('menu-overlay').classList.remove('open');
+  __bord.onglet='dep';__bordDuMenu=true;majRetourOptions();ouvrirBord();
 }
+// Barre de recherche de l'en-tête (2.20.1) : les résultats tombent sous la barre
+function ouvrirRecherche(){const r=document.getElementById('rech-txt');r.focus();rechercher(r.value);}
+function fermerRecherche(){const p=document.getElementById('rech-pop');if(p)p.classList.remove('open');}
+function viderRecherche(){const r=document.getElementById('rech-txt');r.value='';rechercher('');r.focus();}
+document.addEventListener('mousedown',ev=>{const b=document.getElementById('hdr-rech');if(b&&!b.contains(ev.target))fermerRecherche();});
 function ouvrirBord(){document.getElementById('bord-overlay').classList.add('open');mnuBord();}
 function mnuTab(t){
   document.querySelectorAll('.mnu-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
@@ -5847,11 +5934,15 @@ function rechercherDonnees(q){
 }
 function rechercher(q){
   const el=document.getElementById('rech-res'); if(!el)return;
-  if(!String(q||'').trim()){el.innerHTML='';return;}
+  const pop=document.getElementById('rech-pop'),x=document.getElementById('rech-x');
+  const vide=!String(q||'').trim();
+  if(x)x.style.visibility=vide?'hidden':'visible';
+  if(vide){el.innerHTML='';if(pop)pop.classList.remove('open');return;}
+  if(pop)pop.classList.add('open');
   const r=rechercherDonnees(q);
-  if(!r.length){el.innerHTML='<div class="mnu-vide">Aucun résultat.</div>';return;}
-  el.innerHTML=`<div style="font-size:12px;color:var(--gris-mid);margin-bottom:6px;">${r.length} résultat(s)${r.length>150?' — les 150 plus récents':''}</div>`+
-    r.slice(0,150).map(x=>`<div class="mnu-item rech-item" onclick="ouvrirSemaine('${x.wk}')" title="Ouvrir la semaine du ${x.wk}">
+  if(!r.length){el.innerHTML='<div class="mnu-vide">Aucun résultat dans vos semaines.</div>';return;}
+  el.innerHTML=`<div class="rech-cpt">${r.length} résultat(s)${r.length>150?' — les 150 plus récents':''} · cliquez pour ouvrir la semaine</div>`+
+    r.slice(0,150).map(x=>`<div class="mnu-item rech-item" onclick="fermerRecherche();fermerMenu();ouvrirSemaine('${x.wk}')" title="Ouvrir la semaine du ${x.wk}">
       <div class="mi-main"><span class="rech-type rech-${sansAccent(x.type)}">${x.type}</span> ${x.date} — ${echapHtml(x.titre)}
         ${x.sous?`<div class="mi-sub">${echapHtml(x.sous)}</div>`:''}</div></div>`).join('');
 }
@@ -6011,7 +6102,7 @@ function bordTableau(id,lignes){
       oninput="__bord.q['${id}']=this.value;bordRafraichirTableau('${id}')">
     <span class="bord-tbl-nb">${vis.length} ligne(s) · total ${id==='dep'?tot.toFixed(2)+' $':tot.toLocaleString('fr-CA',{maximumFractionDigits:1})+' km'}</span></div>
     <div class="rtbl-wrap" id="bord-tbl-${id}"><table class="rtbl bord-tbl"><thead><tr>${cols.map((c,i)=>`<th onclick="bordTrier('${id}',${i})" title="Trier">${c}${tri.c===i?(tri.asc?' ▲':' ▼'):''}</th>`).join('')}</tr></thead>
-    <tbody>${vis.length?vis.map(l=>`<tr${l.wk?` class="bord-lien" onclick="fermerFenetre('bord');ouvrirSemaine('${l.wk}')" title="Ouvrir la semaine du ${l.wk}"`:''}>${l.v.map((v,i)=>`<td${num.includes(i)?' style="text-align:right;font-weight:700;"':''}>${fmtC(v,i)}</td>`).join('')}</tr>`).join('')
+    <tbody>${vis.length?vis.map(l=>`<tr${l.wk?` class="bord-lien" onclick="fermerMenu();ouvrirSemaine('${l.wk}')" title="Ouvrir la semaine du ${l.wk}"`:''}>${l.v.map((v,i)=>`<td${num.includes(i)?' style="text-align:right;font-weight:700;"':''}>${fmtC(v,i)}</td>`).join('')}</tr>`).join('')
       :`<tr><td colspan="${cols.length}" style="text-align:center;color:var(--gris-mid);">Rien pour cette période.</td></tr>`}</tbody></table></div>`;
 }
 function bordTrier(id,c){const t=__bord.tri[id];if(t.c===c)t.asc=!t.asc;else{t.c=c;t.asc=true;}bordRafraichirTableau(id);}
@@ -6124,7 +6215,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.20.0-beta';
+const APP_VERSION='2.20.1-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

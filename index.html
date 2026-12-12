@@ -295,6 +295,9 @@ body.dark .rappel-sauv{background:#2E2614;color:var(--texte);}
 .imp-tbl th{text-align:left;font-size:11px;color:var(--gris-mid);border-bottom:1px solid var(--gris-brd);padding:4px 6px;}
 .imp-tbl td{padding:4px 6px;border-bottom:1px solid var(--gris-brd);}
 .imp-tbl tr.imp-non td{color:var(--gris-mid);}
+.imp-zone{border:2px dashed var(--gris-brd);border-radius:8px;padding:18px;text-align:center;font-size:13px;color:var(--gris-mid);margin-bottom:12px;}
+.imp-zone.survol{border-color:var(--marine);background:rgba(30,60,110,.06);color:var(--marine);}
+body.tactile .imp-zone,body.tactile #imp-btn-dossier,body.tactile .imp-aide-souris,body:not(.tactile) .imp-aide-tactile{display:none;}
 .bord-mois{display:flex;flex-direction:column;gap:4px;}
 .bm-l{display:grid;grid-template-columns:40px 1fr 62px 70px 70px;align-items:center;gap:8px;font-size:12px;}
 .bm-m{font-weight:700;color:var(--gris-mid);text-transform:capitalize;}
@@ -1299,10 +1302,13 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
           <b>Factures_….pdf</b> (dépenses et photos des pièces). Chaque semaine qui n'est pas encore dans l'application
           est ajoutée, marquée envoyée. Une semaine déjà présente n'est jamais modifiée. Vous verrez la liste avant d'importer.
           <span class="seul-ordi">Les fichiers sont dans le dossier <code>Donnees\Archives</code> à côté de KiloHeure, et dans Téléchargements pour les plus anciens.</span>
+          <b>Vous pouvez tout prendre d'un coup</b> : un dossier entier (ses sous-dossiers compris, les autres fichiers sont ignorés),
+          ou plusieurs fichiers à la fois (<span class="imp-aide-souris">Ctrl+A dans la fenêtre de choix</span><span class="imp-aide-tactile">appui long sur un fichier, puis cochez les autres</span>).
         </div>
+        <div class="imp-zone" id="imp-zone">Glissez ici vos fichiers ou un dossier complet</div>
         <div class="sauv-btns">
           <button class="btn bpr sauv-btn" onclick="document.getElementById('imp-fichiers').click()">Choisir des fichiers</button>
-          <button class="btn bgh sauv-btn seul-ordi" onclick="document.getElementById('imp-dossier').click()">Choisir un dossier (ex. Archives)</button>
+          <button class="btn bgh sauv-btn" id="imp-btn-dossier" onclick="document.getElementById('imp-dossier').click()">Choisir un dossier (ex. Archives)</button>
           <input type="file" id="imp-fichiers" multiple accept=".xlsx,.pdf,application/pdf" style="display:none" onchange="importerAnciensEnvois(this.files);this.value='';">
           <input type="file" id="imp-dossier" webkitdirectory multiple style="display:none" onchange="importerAnciensEnvois(this.files);this.value='';">
         </div>
@@ -6187,9 +6193,22 @@ function lignesParSemaine(liste){
   liste.forEach(s=>{if(s.x)s.x.lignes.forEach(l=>{(out[dimancheDe(l.date)]=out[dimancheDe(l.date)]||[]).push(l);});});
   return out;
 }
+// Dossier lâché dans la zone : tous ses fichiers, sous-dossiers compris
+async function fichiersDesEntrees(entrees){
+  const out=[];
+  const lireTout=lecteur=>new Promise(res=>{const tout=[];const lot=()=>lecteur.readEntries(l=>{if(!l.length)return res(tout);tout.push(...l);lot();},()=>res(tout));lot();});
+  const visiter=async e=>{
+    if(e.isFile)out.push(await new Promise(res=>e.file(res,()=>res(null))));
+    else if(e.isDirectory)for(const s of await lireTout(e.createReader()))await visiter(s);
+  };
+  for(const e of entrees)await visiter(e);
+  return out.filter(Boolean);
+}
 async function importerAnciensEnvois(fichiers){
-  fichiers=Array.from(fichiers||[]).filter(f=>/\.(xlsx|pdf)$/i.test(f.name||''));
-  if(!fichiers.length){alert('Choisissez des fichiers KiloHeure_….xlsx ou Factures_….pdf déjà envoyés.');return;}
+  // Un dossier entier (Archives) contient aussi des registres KM, CSV, etc. : on ne garde
+  // que les fichiers d'heures et de factures, les autres sont simplement passés.
+  fichiers=Array.from(fichiers||[]).filter(f=>/^(kiloheure_.*\.xlsx|factures_.*\.pdf)$/i.test(f.name||''));
+  if(!fichiers.length){alert('Aucun fichier KiloHeure_….xlsx ou Factures_….pdf trouvé dans ce que vous avez choisi.');return;}
   const zone=document.getElementById('imp-etat');if(zone)zone.textContent=`Lecture de ${fichiers.length} fichier(s)…`;
   let a;try{a=await analyserAnciensEnvois(fichiers);}catch(e){if(zone)zone.textContent='';alert('Lecture impossible : '+e.message);return;}
   if(zone)zone.textContent='';
@@ -6510,7 +6529,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.20.3-beta';
+const APP_VERSION='2.20.4-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){
@@ -6583,6 +6602,20 @@ window.addEventListener('load',async()=>{
     if(items.some(it=>it.kind==='file')&&secV&&secV.classList.contains('active'))document.body.classList.add('depot-version');
   });
   document.addEventListener('dragleave',ev=>{if(!ev.relatedTarget)document.body.classList.remove('depot-version');});
+  // Import des anciens envois : écran tactile = choix de fichiers seulement (pas de dossier
+  // ni de glisser-déposer); souris = dossier et zone de dépôt, aussi dans un navigateur.
+  if(TACTILE||!('webkitdirectory' in document.createElement('input')))document.body.classList.add('tactile');
+  const zImp=document.getElementById('imp-zone');
+  if(zImp){
+    zImp.addEventListener('dragover',ev=>{ev.preventDefault();ev.stopPropagation();zImp.classList.add('survol');});
+    zImp.addEventListener('dragleave',()=>zImp.classList.remove('survol'));
+    zImp.addEventListener('drop',async ev=>{
+      ev.preventDefault();ev.stopPropagation();zImp.classList.remove('survol');
+      const entrees=Array.from(ev.dataTransfer.items||[]).map(it=>it.webkitGetAsEntry&&it.webkitGetAsEntry()).filter(Boolean);
+      const fichiers=entrees.length?await fichiersDesEntrees(entrees):Array.from(ev.dataTransfer.files||[]);
+      importerAnciensEnvois(fichiers);
+    });
+  }
   document.addEventListener('drop',ev=>{
     ev.preventDefault();
     document.body.classList.remove('depot-version');

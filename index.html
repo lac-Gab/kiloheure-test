@@ -4588,18 +4588,34 @@ async function preparerCourrielWeb(){
     const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
     const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneFactures()}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
-    if(navigator.canShare&&navigator.canShare({files:fichiers})){
-      await navigator.share({files:fichiers,title:sujet,text:corps});
-    } else {
-      // Secours: télécharger les fichiers puis ouvrir un brouillon de courriel
-      fichiers.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);});
-      location.href=`mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
-      alert('Vos fichiers ont été téléchargés et un brouillon de courriel est ouvert.\n\nJoignez les fichiers depuis vos téléchargements.');
-    }
+    const telecharger=()=>{
+      // Télécharger les fichiers puis ouvrir un brouillon de courriel
+      fichiers.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);},i*400));
+      setTimeout(()=>{location.href=`mailto:${encodeURIComponent(dest)}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;},fichiers.length*400+200);
+      alert('Vos fichiers sont téléchargés et un brouillon de courriel s’ouvre.\n\nJoignez les fichiers depuis vos téléchargements :\n'+fichiers.map(f=>'  • '+f.name).join('\n'));
+    };
+    // Ordinateur (navigateur avec souris) : téléchargement + brouillon. Le menu
+    // Partager de Windows ne sait pas joindre ces fichiers à Outlook proprement.
+    // Téléphone : menu Partager. Il exige un clic RÉCENT (activation) : la
+    // fabrication du PDF des factures (photos) peut prendre plus que ce délai, et
+    // le partage était alors refusé (NotAllowedError, « Erreur lors de la
+    // préparation du courriel », vu par Gabriel le 17 déc 2026). On redemande
+    // alors un clic sur « Partager », qui redonne l'activation.
+    // (__testTactile : le harnais de test simule un téléphone dans Electron, souris comprise)
+    if((TACTILE||window.__testTactile)&&navigator.canShare&&navigator.canShare({files:fichiers})){
+      try{await navigator.share({files:fichiers,title:sujet,text:corps});}
+      catch(e){
+        if(e&&e.name==='AbortError')throw e;
+        const r=await dialogue('Fichiers prêts',`<p>${fichiers.length} fichier(s) prêts à envoyer. Touchez « Partager », puis choisissez Outlook (ou Gmail).</p>`,
+          [{texte:'Télécharger plutôt',valeur:'dl'},{texte:'Partager',valeur:'sh',principal:true}]);
+        if(r.valeur==='sh')await navigator.share({files:fichiers,title:sujet,text:corps}); else telecharger();
+      }
+    } else telecharger();
     noterEnvoi('');
   }catch(err){
     if(err&&err.name==='AbortError')return; // partage annulé par l'employé: rien n'est noté
-    alert('Erreur lors de la préparation du courriel.');
+    console.error(err);
+    alert('Erreur lors de la préparation du courriel.\n\nDétail : '+((err&&(err.name+' — '+err.message))||err));
   }finally{btn.disabled=false;btn.innerHTML=btnHtml;}
 }
 
@@ -6529,7 +6545,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.20.4-beta';
+const APP_VERSION='2.20.5-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){

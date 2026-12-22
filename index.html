@@ -79,7 +79,7 @@ body.dark .dbtn.wknd{background:#16191D;}
 body.dark .kcal-j.choisie.donnees::after{background:#fff;}
 body.dark input[type=time]{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
 body.dark .card{background:var(--card-bg);border-color:var(--gris-brd);}
-body.dark input[type=text],body.dark input[type=number],body.dark select{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
+body.dark input[type=text],body.dark input[type=email],body.dark input[type=number],body.dark select{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
 body.dark .erow{border-bottom-color:var(--gris-brd);}
 body.dark .fcrd{background:var(--card-bg);border-color:var(--gris-brd);}
 body.dark .repas-check{background:var(--input-bg);color:var(--texte);border-color:var(--gris-brd);}
@@ -152,7 +152,7 @@ header{background:var(--marine);box-shadow:0 2px 8px rgba(0,0,0,.3);}
 
 .fld{margin-bottom:16px;}
 .fld label{display:block;font-size:11px;font-weight:800;color:var(--marine);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
-input[type=text],input[type=number],input[type=time],select{width:100%;padding:9px 11px;border:1.5px solid var(--gris-brd);border-radius:3px;font-size:13px;font-family:inherit;color:var(--texte);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
+input[type=text],input[type=email],input[type=number],input[type=time],select{width:100%;padding:9px 11px;border:1.5px solid var(--gris-brd);border-radius:3px;font-size:13px;font-family:inherit;color:var(--texte);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
 input:focus,select:focus{border-color:var(--rouge);box-shadow:0 0 0 3px rgba(212,55,28,.09);}
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 .r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
@@ -171,7 +171,7 @@ body.web .btn-photo{display:flex;align-items:center;justify-content:center;gap:8
 .wnbtn:hover{background:var(--marine-lt);border-color:var(--marine-mid);}
 /* Options > Sauvegarde */
 .sauv-btns{display:flex;gap:10px;flex-wrap:wrap;}
-/* Carte de dépense: codes Maestro déduits du type (grille de la comptabilité) */
+/* Carte de dépense: codes du logiciel de paie déduits du type (grille de la comptabilité) */
 /* Commentaire + bouton voiture (km de la ligne) dans la même case */
 .saisie-opt{margin-bottom:12px;font-size:13px;}
 .saisie-opt label{display:block;margin:5px 0;cursor:pointer;}
@@ -185,7 +185,7 @@ body.web .btn-photo{display:flex;align-items:center;justify-content:center;gap:8
 .dep-codes{margin-top:6px;font-size:12px;color:var(--gris-mid);}
 .dep-codes b{color:var(--marine);}
 .dep-manque{color:var(--or);font-weight:700;}
-/* Carte « Autre » : hors fichier Maestro, justification obligatoire */
+/* Carte « Autre » : hors fichier de paie, justification obligatoire */
 .dep-autre{margin-top:8px;padding:8px 12px;border-radius:4px;background:#FFF3B0;color:#5c4a00;font-size:12px;border-left:4px solid #E8A020;}
 body.dark .dep-autre{background:#4a3f12;color:#ffe9a6;}
 input.champ-requis{border-color:var(--or)!important;background:#FFF8E1;}
@@ -859,7 +859,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
   .hdr-usr{display:none;} /* cacher sur très petit écran */
 
   /* Champs plus grands pour les doigts */
-  input[type=text],input[type=number],input[type=time],select{
+  input[type=text],input[type=email],input[type=number],input[type=time],select{
     padding:12px 11px;font-size:15px;
   }
   .erow input,.erow select{padding:11px 9px;font-size:14px;}
@@ -906,7 +906,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
 <header>
   <div class="hdr">
     <!-- Pas de logo de compagnie (retiré à la demande de Gabriel, 22 déc 2026) -->
-    <div class="hdr-ttl"><div class="ht1">KiloHeure</div><div class="ht2">Feuille de temps — Export Maestro</div></div>
+    <div class="hdr-ttl"><div class="ht1">KiloHeure</div><div class="ht2">Feuille de temps et dépenses</div></div>
     <div class="hdr-sep"></div>
     <!-- 2.20.1 : vraie barre de recherche (avant : bouton 🔎 qui ouvrait une fenêtre).
          Sur un petit écran, elle passe sur sa propre ligne sous le titre. -->
@@ -943,14 +943,17 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <div class="chd"><div><div class="ct">Identification de l'employé</div><div class="cs">Remplissez une fois et sauvegardez — vos informations seront mémorisées pour les prochaines fois.</div></div></div>
       <div class="r2">
         <div class="fld"><label>Numéro d'employé</label><input type="text" id="emp-num" placeholder="Ex: 123" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div>
+        <!-- 2.20.7 : plus aucune compagnie ni adresse écrite dans le code (demande de
+             Gabriel). L'employé écrit la sienne; elle part telle quelle dans le fichier. -->
         <div class="fld"><label>Compagnie</label>
-          <select id="emp-cie">
-            <option value="">— Sélectionner une compagnie —</option>
-            <option value="Gémitech électrotechnique">Gémitech électrotechnique</option>
-            <option value="Lignec construction">Lignec construction</option>
-            <option value="Transmag énergie">Transmag énergie</option>
-            <option value="Volta Energie">Volta Energie</option>
-          </select>
+          <input type="text" id="emp-cie" placeholder="Nom de votre compagnie" autocomplete="organization">
+          <div class="aide-champ">Écrivez-le exactement comme le connaît le service de paie : il part tel quel dans le fichier.</div>
+        </div>
+      </div>
+      <div class="r2">
+        <div class="fld"><label>Courriel du service de paie</label>
+          <input type="email" id="emp-paie" placeholder="Adresse où envoyer la feuille" autocomplete="off" inputmode="email" oninput="majNotePaie()">
+          <div class="aide-champ">Le courriel préparé par KiloHeure sera adressé à cette adresse.</div>
         </div>
       </div>
       <div class="r2">
@@ -1081,7 +1084,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
   <!-- ÉTAPE 4 -->
   <div class="sstep" id="step4">
     <div class="card">
-      <div class="chd"><div><div class="ct">Révision & Export</div><div class="cs">Vérifiez les informations avant de générer le fichier Excel pour Maestro.</div></div></div>
+      <div class="chd"><div><div class="ct">Révision & Export</div><div class="cs">Vérifiez les informations avant de générer le fichier Excel pour la paie.</div></div></div>
       <div class="rev-sem">
         <button class="btn bgh" onclick="naviguerSemaine(-1)">◀ Semaine précédente</button>
         <button class="sem-btn" id="rev-sem-lbl" onclick="ouvrirCalendrier(this)" title="Choisir une semaine dans le calendrier"></button>
@@ -1125,13 +1128,8 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
       <!-- Note adresses paie -->
       <div class="paie-note">
         <div class="paie-note-titre">Transmission des fichiers</div>
-        <div class="paie-note-txt">Envoyez votre feuille de temps et vos pièces justificatives à l'adresse de la comptabilité correspondant à votre compagnie :</div>
-        <div class="paie-emails">
-          <div class="paie-email"><span>Paie — SGE</span><a href="mailto:paie@groupesge.ca">paie@groupesge.ca</a></div>
-          <div class="paie-email"><span>Paie — Transmag</span><a href="mailto:paie@transmag.ca">paie@transmag.ca</a></div>
-          <div class="paie-email"><span>Paie — Lignec</span><a href="mailto:paie@lignec.com">paie@lignec.com</a></div>
-          <div class="paie-email"><span>Paie — Gémitech</span><a href="mailto:paie@gemitech.com">paie@gemitech.com</a></div>
-        </div>
+        <div class="paie-note-txt">Votre feuille de temps et vos pièces justificatives partent à l'adresse du service de paie indiquée à l'étape Identification :</div>
+        <div class="paie-emails" id="paie-note-adr"></div>
       </div>
     </div>
   </div>
@@ -1205,7 +1203,7 @@ body.depot-version .ver-depot{border-color:var(--marine);background:var(--marine
         <div class="mnu-lbl" style="margin-top:22px;">Perdiem</div>
         <div class="saisie-opt">
           <label><input type="checkbox" id="opt-repas-jou" onchange="setRepasJou(this.checked)"> Regrouper déjeuner + dîner + souper en une seule
-            « Journée complète » (prime RPJOU). Décoché : les trois repas restent séparés, sur la ligne et dans le fichier Maestro.</label>
+            « Journée complète » (prime RPJOU). Décoché : les trois repas restent séparés, sur la ligne et dans le fichier de paie.</label>
         </div>
         <div class="mnu-lbl" style="margin-top:22px;">Vacances et maladie (tableau de bord)</div>
         <div style="font-size:12px;color:var(--gris-mid);margin-bottom:8px;line-height:1.6;">
@@ -1579,7 +1577,7 @@ async function migrerPieces(){
   return n;
 }
 
-// ── Activités de temps (liste réelle Maestro) ─────────────────────────────────
+// ── Activités de temps (liste réelle) ─────────────────────────────────
 const CODES=[
   {label:'G1101 — Temps de transport',      act:'G1101',grp:'L',prime:''},
   {label:'G1201 — Gestion',                 act:'G1201',grp:'L',prime:''},
@@ -1604,8 +1602,8 @@ const CODES=[
   {label:'73150 — Frais de repas',          act:'73150', grp:'L',prime:''},
 ];
 
-// ── Projets Maestro (projets administratifs seulement) ──────────────────────────────
-const PROJETS_MAESTRO=[
+// ── Projets du logiciel de paie (projets administratifs seulement) ──────────────────────────────
+const PROJETS_CATALOGUE=[
   // Projets fixes admin
   {code:'ADMAG',      lbl:'ADMAG — Dépenses admin. Ste-Agathe'},
   {code:'ADMIN',      lbl:'ADMIN — Dépenses administratives'},
@@ -1665,7 +1663,7 @@ function texteCalc(dateKey,deb,fin){
   return '= '+h.toFixed(2)+' h  \u2192 '+p.h1.toFixed(2)+' h aujourd\u2019hui + '+
          p.h2.toFixed(2)+' h le '+JF[lend.getDay()].toLowerCase()+' '+lend.getDate();
 }
-// Normalise un code projet saisi librement: 7196 -> G7196 (Maestro exige le prefixe G)
+// Normalise un code projet saisi librement: 7196 -> G7196 (le logiciel de paie exige le prefixe G)
 function normProj(v){
   const s=String(v||'').trim().toUpperCase();
   return /^\d{3,5}$/.test(s) ? 'G'+s : s;
@@ -1690,7 +1688,7 @@ function listes(){
 function sauverListes(){stSet(LISTES_KEY,JSON.stringify(listes()));}
 // Activités ajoutées à la main (listes().actPerso = [{code,lbl}]), ex. les
 // activités des projets d'ingénierie. Elles sont ajoutées À LA FIN de CODES :
-// les lignes retiennent une position (ci), et les activités Maestro gardent
+// les lignes retiennent une position (ci), et les activités du logiciel de paie gardent
 // ainsi toujours la même. Une activité retirée reste dans CODES pour la séance
 // (les lignes qui l'utilisent s'affichent encore) et revient au besoin au
 // démarrage suivant par ciActivite().
@@ -1698,7 +1696,7 @@ let CODES_BASE=0;
 // Un même code peut avoir plusieurs descriptions selon le type de projet
 // (ex. G1403 = « Analyse d'huile » en entretien, « Étude court-circuit » en
 // ingénierie) : avec une description, on cherche le couple code + description
-// (alias), sinon le code seul. Maestro ne reçoit que le code.
+// (alias), sinon le code seul. Le logiciel de paie ne reçoit que le code.
 function ajouterActiviteCodes(code,lbl){
   let i=lbl?CODES.findIndex(c=>c.act===code&&c.label===lbl):CODES.findIndex(c=>c.act===code);
   if(i<0){CODES.push({label:lbl||code,act:code,grp:'L',prime:''});i=CODES.length-1;}
@@ -1709,16 +1707,16 @@ function chargerActivitesPerso(){
   (listes().actPerso||[]).forEach(a=>ajouterActiviteCodes(a.code,a.lbl));
   // Codes connus seulement par un projet (ex. G1409 « Jeux de barres » sur G7274)
   Object.values(listes().actProj||{}).forEach(m=>Object.keys(m||{}).forEach(ajouterCodeParProjet));
-  codesMaestro.forEach(ajouterCodeParProjet); // ex. G1404-G1409, 73050, 73200 (relevé Maestro)
+  codesReleves.forEach(ajouterCodeParProjet); // ex. G1404-G1409, 73050, 73200 (relevé)
 }
-// ── Descriptions par projet (vu dans Maestro le 5 déc 2026) ──
-// Dans Maestro, chaque projet a SA liste d'activités : G1403 = « Disjoncteur »
+// ── Descriptions par projet (vu dans le logiciel de paie le 5 déc 2026) ──
+// Dans le logiciel de paie, chaque projet a SA liste d'activités : G1403 = « Disjoncteur »
 // sur G7274, « Ingénierie » sur G7361, « Analyse d'huile » en entretien.
 // listes().actProj = { G7361: { G1403:'Ingénierie', … } }. Sur un projet décrit,
 // la ligne d'heures affiche cette description; ailleurs, celle de la liste.
-// Seul le libellé change : Maestro reçoit toujours le code.
+// Seul le libellé change : le logiciel de paie reçoit toujours le code.
 const normProjDesc=p=>normProj(String(p||'').trim().toUpperCase());
-// ── Activités de chaque projet actif, relevées dans Maestro (2.19) ──
+// ── Activités de chaque projet actif, relevées dans le logiciel de paie (2.19) ──
 // Lues le 7 déc 2026 dans Heures > Valeurs par défaut > Activité « … », projet
 // par projet (G7361 à G7435, GDDA, GDDAMTL), en ne gardant que les activités
 // « A - Active ». Comptabilité : les activités des projets actuels ne
@@ -1758,7 +1756,7 @@ const ACT_PROJETS=(()=>{
   t.GDDA={70009:'Salaires - Administration',73050:"Frais d'hébergement",73150:'Frais de repas',73200:'Frais de déplacement'};
   t.GDDAMTL={70009:'Salaires - Administration',73150:'Frais de représentation',73200:'Frais de déplacement'};
   // 2e passe (7 déc 2026, soir) : projets plus anciens encore ouverts, tirés des
-  // dossiers de contrats modifiés en 2025-2026 et vérifiés un par un dans Maestro.
+  // dossiers de contrats modifiés en 2025-2026 et vérifiés un par un dans le logiciel de paie.
   // Mêmes gabarits; écarts notés. G7208 et G5276 (anciennes chartes de 40+
   // activités) ne sont PAS ici : ils gardent le menu complet.
   g('G7359 G7358 G7356 G7350 G7338 G7332 G7327 G7326 G7314 G7289 G7288 G7282 G7265 G7263 G7262 G7254 G7233 G7231 '+
@@ -1779,7 +1777,7 @@ const ACT_PROJETS=(()=>{
   t.G7148=['VPO',{G1401:'Transformateur de courant',G1402:'Transformateur de tension'}];
   t.G6884=['VPO',{G1410:'Armoire',G1411:'CT/PT',G1412:'Run de câble',G1413:'Installation'}];
   t.G7250={G1201:'Gestion',G8101:'Matériel et services'};
-  // G7195 : une activité par usine du client. Leurs noms dans Maestro sont des
+  // G7195 : une activité par usine du client. Leurs noms dans le logiciel de paie sont des
   // noms de lieux : libellé neutre ici (page publique). Pas de G8101 (complétée).
   t.G7195={G1201:'Gestion',G1401:'Entretien',G1402:'Usine (site 1)',G1403:'Usine (site 2)',G1404:'Usine (site 3)',
     G1405:'Usine (site 4)',G1406:'Usine (site 5)',G1407:'Usine (site 6)'};
@@ -1796,7 +1794,7 @@ const ACT_PROJETS=(()=>{
   return t;
 })();
 // Liste commune des PROJETS FUTURS, reçue de la comptabilité (Excel
-// « Activités Maestro », 7 déc 2026). Numérotation différente des projets actuels
+// « Activités », 7 déc 2026). Numérotation différente des projets actuels
 // (ex. G1204 = « Préparation en chantier » ici, « Commande matériaux » sur les
 // projets d'installation actuels) : elle ne s'applique qu'à un chantier G####
 // absent de ACT_PROJETS. Toutes ne sont pas ouvertes sur chaque projet (selon son
@@ -1815,13 +1813,13 @@ const ACT_COMMUNE={G1101:'Temps de transport',G1201:'Gestion',G1202:'Préparatio
   G9201:'Extras'};
 // Projet futur = numéro plus grand que le dernier projet relevé (G7435 le 7 déc
 // 2026). PAS « tout G#### absent du relevé » : des projets plus anciens sont
-// encore ouverts dans Maestro (ex. G7274, G7200, G6800) avec l'ANCIENNE
+// encore ouverts dans le logiciel de paie (ex. G7274, G7200, G6800) avec l'ANCIENNE
 // numérotation : ceux relevés à la 2e passe sont dans ACT_PROJETS, les autres
 // gardent le menu complet. G9999 = « Projets divers ».
 const DERNIER_PROJET_RELEVE=7435;
 const projetFutur=p=>/^G\d{4}$/.test(p)&&p!=='G9999'&&+p.slice(1)>DERNIER_PROJET_RELEVE&&!ACT_PROJETS[p];
-// { code: description } des activités Maestro du projet, ou null si inconnu
-function actsMaestro(proj){
+// { code: description } des activités du logiciel de paie du projet, ou null si inconnu
+function actsReleves(proj){
   const p=normProjDesc(proj);
   if(projetFutur(p))return {...ACT_COMMUNE};
   const def=ACT_PROJETS[p];
@@ -1836,12 +1834,12 @@ function actsMaestro(proj){
 // Le même code ne veut pas dire la même chose d'un projet à l'autre (G1401 =
 // « Préparation en chantier » en installation, « Transformateur de puissance » en
 // VPO). Une coche par code ne peut donc pas filtrer les projets relevés : la coche
-// porte sur le couple code + description de Maestro, dans une famille.
+// porte sur le couple code + description du logiciel de paie, dans une famille.
 // Famille = le gabarit du projet (INSTALLATION, ENTRETIEN…), 'P:<projet>' pour un
 // projet à liste propre, 'COMMUNE' pour un projet futur (coches de listes().act),
 // null pour un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé : pas de filtre).
 // Mémoire : listes().actMasq = { FAMILLE: ['G1402|Thermographie', …] }, les couples
-// MASQUÉS (une activité nouvelle reste donc offerte). Maestro reçoit toujours le code.
+// MASQUÉS (une activité nouvelle reste donc offerte). Le logiciel de paie reçoit toujours le code.
 const FAM_TITRES={INSTALLATION:'Installation',ENTRETIEN:'Entretien',VPO:'VPO',APPEL:'Appel de service',
   ETUDES:'Études & coordination',MESURAGE:'Mesurage'};
 function familleProjet(proj){
@@ -1860,7 +1858,7 @@ const actMasquee=(fam,code,desc)=>{const m=(listes().actMasq||{})[fam];return !!
 function famillesCatalogue(){
   const fams={};
   Object.keys(ACT_PROJETS).forEach(p=>{
-    const f=familleProjet(p),m=actsMaestro(p);if(!f||!m)return;
+    const f=familleProjet(p),m=actsReleves(p);if(!f||!m)return;
     const F=fams[f]=fams[f]||{fam:f,projets:[],couples:{}};
     F.projets.push(p);
     Object.entries(m).forEach(([code,desc])=>{const k=cleAct(code,desc);(F.couples[k]=F.couples[k]||{code,desc,projets:[]}).projets.push(p);});
@@ -1872,12 +1870,12 @@ function famillesCatalogue(){
       items:Object.values(F.couples).sort((a,b)=>a.code.localeCompare(b.code)||a.desc.localeCompare(b.desc))
         .map(c=>({code:c.code,desc:c.desc,projets:c.projets.length<F.projets.length?c.projets.sort():null}))}));
 }
-const codesMaestro=new Set([...Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsMaestro(p))),...Object.keys(ACT_COMMUNE)]);
-// Descriptions du projet : celles de Maestro, puis celles ajoutées à la main
+const codesReleves=new Set([...Object.keys(ACT_PROJETS).flatMap(p=>Object.keys(actsReleves(p))),...Object.keys(ACT_COMMUNE)]);
+// Descriptions du projet : celles du logiciel de paie, puis celles ajoutées à la main
 // dans Options > Listes (elles ont le dernier mot sur le libellé).
 function descsProjet(proj){
   const p=normProjDesc(proj);if(!p)return null;
-  const m=actsMaestro(p),u=(listes().actProj||{})[p];
+  const m=actsReleves(p),u=(listes().actProj||{})[p];
   return (m||u)?{...(m||{}),...(u||{})}:null;
 }
 // Un code absent de la liste générale n'est offert que sur les projets qui le décrivent
@@ -1891,11 +1889,11 @@ const ciActivite=(act,lbl)=>{
   if(lbl){const i=CODES.findIndex(c=>c.act===act&&c.label===lbl);if(i>=0)return i;return ajouterActiviteCodes(act,lbl);}
   return ajouterActiviteCodes(act);
 };
-const projParDefaut=()=>PROJETS_MAESTRO.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code)).map(p=>p.code);
-// Tout ce qu'on peut choisir d'afficher: projets Maestro + projets ajoutés
+const projParDefaut=()=>PROJETS_CATALOGUE.filter(p=>!/^G\d/.test(p.code)&&!/^\d/.test(p.code)).map(p=>p.code);
+// Tout ce qu'on peut choisir d'afficher: projets du logiciel de paie + projets ajoutés
 function projetsCatalogue(){
   const vus=new Set();
-  return [...(listes().perso||[]),...PROJETS_MAESTRO].filter(p=>!vus.has(p.code)&&vus.add(p.code));
+  return [...(listes().perso||[]),...PROJETS_CATALOGUE].filter(p=>!vus.has(p.code)&&vus.add(p.code));
 }
 // Projets offerts dans la liste des lignes d'heures
 function projetsHeures(){
@@ -1905,7 +1903,7 @@ function projetsHeures(){
 // Une activité ajoutée puis retirée reste dans CODES pour la séance, mais n'est
 // plus offerte (sauf sur la ligne qui l'utilise déjà)
 const actOfferte=(c,i)=>i<CODES_BASE||!CODES_BASE||(listes().actPerso||[]).some(a=>a.code===c.act&&a.lbl===c.label)
-  ||(c.parProjet&&(codesMaestro.has(c.act)||Object.values(listes().actProj||{}).some(m=>m&&m[c.act])));
+  ||(c.parProjet&&(codesReleves.has(c.act)||Object.values(listes().actProj||{}).some(m=>m&&m[c.act])));
 const actAffichee=(c,ci,i)=>{if(i===ci)return true;if(!actOfferte(c,i))return false;const a=listes().act;return !a||a.includes(c.act)||ACT_TOUJOURS.includes(c.act);};
 const activitesCatalogue=()=>CODES.filter(actOfferte).map(c=>({code:c.act,lbl:c.label}));
 const activitesCommunesCatalogue=()=>{
@@ -1923,7 +1921,7 @@ function projetsSemaine(){
   Object.values(entr||{}).forEach(l=>(l||[]).forEach(e=>{const p=normProj(e.proj||'');if(p)n[p]=(n[p]||0)+1;}));
   return Object.keys(n).sort((a,b)=>n[b]-n[a]||a.localeCompare(b));
 }
-function optsProjetsMaestro(val,libre){
+function optsProjetsListe(val,libre){
   const liste=projetsHeures(), sem=projetsSemaine();
   const o=(code,lbl)=>`<option value="${echapHtml(code)}"${code===val?' selected':''}>${echapHtml(lbl)}</option>`;
   const lblDe=c=>{const p=liste.find(x=>x.code===c);return p?p.lbl:c;};
@@ -1986,8 +1984,8 @@ const PROJETS_FIXES=[
   {code:'FORMATIONSHERB',lbl:'FORMATIONSHERB — Formation à Sherbrooke'},
 ];
 
-// ── Primes Maestro ────────────────────────────────────────────────────────────
-const PRIMES_MAESTRO=[
+// ── Primes du logiciel de paie ────────────────────────────────────────────────────────────
+const PRIMES_CATALOGUE=[
   {code:'ACHJB',lbl:'ACHJB — Achats sur projets'},{code:'ACHJC',lbl:'ACHJC — Achats projets C-B'},
   {code:'ACHJF',lbl:'ACHJF — Achats projets TPS seul.'},{code:'ACHJO',lbl:'ACHJO — Achats projets Ontario'},
   {code:'ACHJT',lbl:'ACHJT — Achats projets NFL'},{code:'ACHJZ',lbl:'ACHJZ — Achats projets sans taxes'},
@@ -2051,7 +2049,7 @@ const ACT_PAR_PRIME={
 // Le même type de dépense change d'activité selon qu'il est porté à un PROJET
 // (G####) ou à l'ADMIN de la région. La carte de dépense demande ce type; la
 // prime, l'activité, le groupe et le côté du projet en découlent. La comptabilité entrait
-// déjà ces lignes à la main dans Maestro à partir du PDF (vérifié pour tout
+// déjà ces lignes à la main dans le logiciel de paie à partir du PDF (vérifié pour tout
 // novembre 2026); depuis la 2.15, elles partent dans le Excel (exporterFactures).
 //  - Projet : toujours G9121 (hôtel) et G8101 groupe M (tout autre achat, y
 //    compris l'essence propre au projet : génératrice, outils).
@@ -2113,7 +2111,7 @@ function normaliserFacture(f){
   if(f.isKm)return;
   if(f.cat===undefined){f.cat=devinerCatDep(f);appliquerCatDep(f);}
 }
-// Commentaire Maestro, au format que la comptabilité utilisait : « Petro-Canada - Essence - #593575 »
+// Commentaire du logiciel de paie, au format que la comptabilité utilisait : « Petro-Canada - Essence - #593575 »
 function commentaireFacture(f){
   const t=DEP_TYPES[f.cat];
   return [String(f.four||'').trim(),String(f.desc||'').trim()||(t?t.court:''),f.noF?'#'+String(f.noF).trim():'']
@@ -2128,27 +2126,27 @@ function optsCatDep(val){
     <optgroup label="Autre"><option value="autre"${val==='autre'?' selected':''}>Autre — hors grille, traité à la main (justification obligatoire)</option></optgroup>`;
 }
 // Cartes « Autre » (idée de Gabriel, 2 déc 2026) : une dépense hors de la
-// grille de la comptabilité ne va PAS dans le fichier Maestro (KiloHeure ne connaît pas
+// grille de la comptabilité ne va PAS dans le fichier de paie (KiloHeure ne connaît pas
 // son groupe : ESSEZ a été refusé à l'import test). L'employé doit la
 // justifier; elle part seulement dans le PDF, surlignée en jaune, et la
 // comptabilité la traite à la main comme avant.
 const estAutre=f=>!f.isKm&&f.cat==='autre';
 // Factures qui vont dans le Excel (types de la grille, avec un montant)
-function factsMaestro(){
+function factsReleves(){
   return facts.filter(f=>{if(f.isKm||!parseFloat(f.mont))return false;normaliserFacture(f);return f.cat!=='autre';});
 }
 // Factures « Autre » avec un montant : PDF seulement
 function factsAutres(){
   return facts.filter(f=>{if(f.isKm||!parseFloat(f.mont))return false;normaliserFacture(f);return f.cat==='autre';});
 }
-// Phrase du courriel à la paie : les dépenses sont déjà dans le fichier Maestro
+// Phrase du courriel à la paie : les dépenses sont déjà dans le fichier de paie
 function ligneFactures(){
-  const l=factsMaestro(),a=factsAutres();
+  const l=factsReleves(),a=factsAutres();
   if(!l.length&&!a.length)return '';
   const somme=x=>x.reduce((s,f)=>s+(parseFloat(f.mont)||0),0).toFixed(2);
   let t='';
-  if(l.length)t+=`\n\nDépenses : ${l.length} facture(s), total ${somme(l)} $. Elles sont incluses dans le fichier Maestro en lignes de prime (date du reçu, montant, fournisseur et no de facture en commentaire); le PDF joint contient les pièces justificatives pour vérification.`;
-  if(a.length)t+=`\n\n${a.length} dépense(s) « Autre » (total ${somme(a)} $) ne sont PAS dans le fichier Maestro : elles sont surlignées en jaune dans le PDF, avec leur justification, pour être traitées à la main.`;
+  if(l.length)t+=`\n\nDépenses : ${l.length} facture(s), total ${somme(l)} $. Elles sont incluses dans le fichier de paie en lignes de prime (date du reçu, montant, fournisseur et no de facture en commentaire); le PDF joint contient les pièces justificatives pour vérification.`;
+  if(a.length)t+=`\n\n${a.length} dépense(s) « Autre » (total ${somme(a)} $) ne sont PAS dans le fichier de paie : elles sont surlignées en jaune dans le PDF, avec leur justification, pour être traitées à la main.`;
   return t;
 }
 function choisirCatDep(id,val){
@@ -2221,7 +2219,7 @@ const hCalc=(a,b)=>{
   if(m<0)m+=1440;
   return+(m/60).toFixed(4);
 };
-// Convertir HH:MM en décimal Maestro (ex: 07:00 → 7.0, 07:15 → 7.25)
+// Convertir HH:MM en décimal du logiciel de paie (ex: 07:00 → 7.0, 07:15 → 7.25)
 const hhmm2dec=(hhmm)=>{
   if(!hhmm)return 0;
   const[h,m]=hhmm.split(':').map(Number);
@@ -2453,13 +2451,13 @@ function ouvrirCalendrier(ancre){
 // ci: activité déjà choisie sur la ligne (gardée même si masquée dans Options)
 // proj: projet de la ligne. S'il a ses propres descriptions (Options > Listes),
 // chaque code décrit n'apparaît qu'une fois, avec la description du projet.
-// Projet relevé dans Maestro (ACT_PROJETS) : SEULEMENT ses activités, peu importe
+// Projet relevé dans le logiciel de paie (ACT_PROJETS) : SEULEMENT ses activités, peu importe
 // les coches d'Options > Listes (l'employé n'a plus à deviner). L'activité déjà
 // choisie sur la ligne reste affichée même si le projet ne l'a pas (avertissement
 // avant l'envoi).
 // 2.19.1 (Gabriel) : les coches d'Options > Listes > Types d'activité ne filtrent
 // QUE les projets qui suivent la liste commune (projets futurs). Un projet relevé
-// a sa liste Maestro; un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé)
+// a sa liste du logiciel de paie; un projet inconnu (ADMIN, PAIE, G9999, ancien hors relevé)
 // offre tout. La ligne le dit à gauche (noteFiltreAct).
 // 2.19.2 : les projets relevés suivent aussi un filtre, par famille et par couple
 // code + description (voir familleProjet). Seul un projet inconnu n'est pas filtré.
@@ -2468,8 +2466,8 @@ const actChoisie=code=>{const a=listes().act;return !a||a.includes(code)||ACT_TO
 const noteFiltreAct=proj=>!!normProjDesc(proj)&&!familleProjet(proj);
 function optC(ci,proj){
   const d=descsProjet(proj);
-  const m=actsMaestro(proj),strict=!!m,fam=familleProjet(proj);
-  // Couple masqué : la description de Maestro fait foi (pas celle ajoutée à la main)
+  const m=actsReleves(proj),strict=!!m,fam=familleProjet(proj);
+  // Couple masqué : la description du logiciel de paie fait foi (pas celle ajoutée à la main)
   const permis=code=>fam==='COMMUNE'?actChoisie(code):!fam||!m[code]||!actMasquee(fam,code,m[code]);
   const visible=(c,i)=>i===ci||(strict?(!!d[c.act]&&actOfferte(c,i)&&permis(c.act)):actOfferte(c,i));
   const garde={}; // position retenue pour chaque code décrit (celle de la ligne d'abord)
@@ -2508,7 +2506,7 @@ const REPAS_CLES=['dej','din','sou','jou','peloi'];
 // 2.20 (Guillaume) : regrouper les trois repas en « Journée complète » devient un
 // choix (Options > Utilisateur), DÉCOCHÉ par défaut : les trois repas restent
 // visibles sur la ligne, plus faciles à relire, et partent séparés (RPDEJ, RPDIN,
-// RPSOU, tous acceptés par Maestro). Une ligne qui avait déjà « jou » garde ses
+// RPSOU, tous acceptés par le logiciel de paie). Une ligne qui avait déjà « jou » garde ses
 // données : elle s'affiche et s'exporte comme trois repas tant que l'option est off.
 const REPAS_JOU_KEY='kiloheure_repas_jou';
 const regrouperJou=()=>stGet(REPAS_JOU_KEY)==='1';
@@ -2875,7 +2873,7 @@ function rRows(key){
     const row=document.createElement('div');row.className='erow';
     row.innerHTML=`
       <div class="projcell" style="display:flex;flex-direction:column;gap:4px;">
-        <select id="proj-sel-${key}-${i}" onchange="onProjH('${key}',${i},this.value)">${optsProjetsMaestro(projEstListe?e.proj:'',projLibre)}</select>
+        <select id="proj-sel-${key}-${i}" onchange="onProjH('${key}',${i},this.value)">${optsProjetsListe(projEstListe?e.proj:'',projLibre)}</select>
         <input type="text" id="proj-libre-${key}-${i}" placeholder="Saisir le code projet (ex: G7298)" value="${projLibre&&e.proj?e.proj:''}"
           style="display:${projLibre?'block':'none'};" oninput="upE('${key}',${i},'proj',this.value)"
           onblur="this.value=normProj(this.value);upE('${key}',${i},'proj',this.value);rafraichirActProjet('${key}',${i});">
@@ -2890,7 +2888,7 @@ function rRows(key){
       <div class="comcell"><input type="text" placeholder="Commentaire" value="${e.com}" oninput="upE('${key}',${i},'com',this.value)">
         <button type="button" class="btn-km${kmDeLigne(e)?' on':''}" title="Kilomètres parcourus pendant ces heures (registre KM)" onclick="kmLigne('${key}',${i})">🚗${kmDeLigne(e)?' '+kmDeLigne(e).km+' km':''}</button></div>
       <button class="btndel" onclick="delR('${key}',${i})">✕</button>
-      ${noteFiltreAct(e.proj)?`<div class="note-filtre" title="Ce projet n'a pas été relevé dans Maestro (ADMIN, PAIE, G9999 ou ancien projet) : il offre toutes les activités et les coches d'Options &gt; Listes &gt; Types d'activité ne s'y appliquent pas.">Filtre d'activité non fonctionnel dans ce projet</div>`:''}
+      ${noteFiltreAct(e.proj)?`<div class="note-filtre" title="Ce projet n'a pas été relevé dans le logiciel de paie (ADMIN, PAIE, G9999 ou ancien projet) : il offre toutes les activités et les coches d'Options &gt; Listes &gt; Types d'activité ne s'y appliquent pas.">Filtre d'activité non fonctionnel dans ce projet</div>`:''}
       <div class="hcalc${e.deb&&e.deb===e.fin?' hcalc-zero':''}" id="hcalc-${key}-${i}">${texteCalc(key,e.deb,e.fin)}</div>
       ${htmlPerdiem(key,i,e)}`;
     row.querySelector('select[data-actproj]').value=e.ci;
@@ -3064,13 +3062,18 @@ function majVehiculeRegistre(){
   const el=document.getElementById('rk-gv'); if(el)el.value=v;
 }
 
-function sauvegarderProfil(){
+// empPaie (2.20.7) : courriel du service de paie, saisi par l'employé
+function sauverProfilSilencieux(){
   const p={
     empNum:gv('emp-num'),empCie:gv('emp-cie'),
     empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),
     empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:normGV(gv('emp-gv')),
+    empPaie:String(gv('emp-paie')||'').trim(),
   };
   stSet(PROFIL_KEY,JSON.stringify(p));
+}
+function sauvegarderProfil(){
+  sauverProfilSilencieux();
   const ok=document.getElementById('profil-ok');
   if(ok){ok.style.display='block';setTimeout(()=>ok.style.display='none',4000);}
 }
@@ -3081,11 +3084,8 @@ function chargerProfil(){
     if(!raw)return;
     const p=JSON.parse(raw);
     if(p.empNum)document.getElementById('emp-num').value=p.empNum;
-    if(p.empCie){
-      const cieSel=document.getElementById('emp-cie');
-      cieSel.value=p.empCie;
-      if(cieSel.tomselect)cieSel.tomselect.setValue(p.empCie);
-    }
+    if(p.empCie)document.getElementById('emp-cie').value=p.empCie;
+    if(p.empPaie)document.getElementById('emp-paie').value=p.empPaie;
     if(p.empPrenom)document.getElementById('emp-prenom').value=p.empPrenom;
     if(p.empNom)document.getElementById('emp-nom').value=p.empNom;
     if(p.empGrp){
@@ -3183,7 +3183,7 @@ function rFacts(){
     const projEstListe=!!LST.facProj.catalogue().find(p=>p.code===f.proj);
     const projSelVal=projEstListe?f.proj:(f.proj?'__autre__':'');
     const projLibre=f._projAutre||(f.proj&&!projEstListe);
-    const primeEstListe=!!PRIMES_MAESTRO.find(p=>p.code===f.prime);
+    const primeEstListe=!!PRIMES_CATALOGUE.find(p=>p.code===f.prime);
     const primeSelVal=primeEstListe?f.prime:(f.prime?'__autre__':'');
     const primeLibre=f._primeAutre||(f.prime&&!primeEstListe);
     const actEstListe=!!ACTIVITES_DEP.find(a=>a.code===f.act);
@@ -3216,7 +3216,7 @@ function rFacts(){
         ${t?`<div class="dep-codes">Prime <b>${t.prime}</b> · Activité <b>${t.act}</b> · ${t.cote==='proj'
           ?(estProjetG(f.proj)?'sur le projet <b>'+echapHtml(normProj(f.proj))+'</b>':'<span class="dep-manque">choisissez le projet (G####) ci-dessus</span>')
           :'sur <b>'+echapHtml(f.proj||adminRegion())+'</b>'}</div>`:''}
-        ${f.cat==='autre'?`<div class="dep-autre">Cette dépense <b>n'ira pas</b> dans le fichier Maestro : elle sera surlignée en jaune dans le PDF pour que la comptabilité la traite à la main.</div>
+        ${f.cat==='autre'?`<div class="dep-autre">Cette dépense <b>n'ira pas</b> dans le fichier de paie : elle sera surlignée en jaune dans le PDF pour que la comptabilité la traite à la main.</div>
         <label style="margin-top:8px;">Justification (obligatoire)</label>
         <input type="text" class="${String(f.justif||'').trim()?'':'champ-requis'}" value="${echapHtml(f.justif||'')}" placeholder="Ex: stationnement au chantier, aucune case de la grille ne convient"
           oninput="upF(${f.id},'justif',this.value);this.classList.toggle('champ-requis',!this.value.trim())">`:''}
@@ -3236,7 +3236,7 @@ function rFacts(){
           <input type="text" value="${echapHtml(f.desc||'')}" placeholder="${t?t.court:'Ex: Hôtel Sherbrooke'}" oninput="upF(${f.id},'desc',this.value)">
       </div></div>
       <!-- 2.20 (Guillaume) : carte simplifiée. Fournisseur et no de facture restent
-           (la comptabilité les met dans le commentaire Maestro), mais repliés et optionnels. -->
+           (la comptabilité les met dans le commentaire du fichier de paie), mais repliés et optionnels. -->
       <details class="fdet"${String(f.four||'').trim()||String(f.noF||'').trim()?' open':''}>
         <summary>Fournisseur et no de facture (optionnel)</summary>
         <div class="fgrid" style="margin-top:8px;">
@@ -3258,7 +3258,7 @@ function rFacts(){
       <label class="btn-photo">📷 Prendre une photo<input type="file" accept="image/*" capture="environment" onchange="ajouterFichiers(${f.id},this.files);this.value='';"></label>
       <div class="fact-file-preview" id="prev-${f.id}"></div>
       <button class="btn-lire" onclick="lireFacture(${f.id})" title="Lire le montant, la date, le fournisseur et le numéro sur la photo ou le PDF joint">🔍 Lire la facture</button>`:''}
-      ${f.kmType==='cie'?'<div class="kmnote"><strong>Frais personnels sur véhicule de compagnie</strong> — Cette section vous permet de déclarer les kilomètres parcourus à des fins personnelles avec le véhicule de Gémitech. Ces kilomètres vous seront chargés à 0,30 $/km sur votre prochaine paie.</div>':''}
+      ${f.kmType==='cie'?'<div class="kmnote"><strong>Frais personnels sur véhicule de compagnie</strong> — Cette section vous permet de déclarer les kilomètres parcourus à des fins personnelles avec le véhicule de la compagnie. Ces kilomètres vous seront chargés à 0,30 $/km sur votre prochaine paie.</div>':''}
       ${f.kmType==='perso'?'<div class="kmnote"><strong>KM Véhicule personnel</strong> — Vos kilomètres seront transmis à la paie en commentaire pour traitement. Sélectionnez le projet administratif (ADMIN, ADMINMTL, ADMINSHERB) et décrivez votre trajet.</div>':''}`;
     const selDate=card.querySelector('select');if(selDate)selDate.value=f.date;
     c.appendChild(card);
@@ -3615,13 +3615,13 @@ function construireHtmlPDF(){
     const totalFich=factsAvec.reduce((s,f)=>s+(f.fichiers||[]).length,0);
     const lignes=facts.filter(f=>!f.isKm).map(f=>{
       const m=parseFloat(f.mont)||0,nb=(f.fichiers||[]).length,au=estAutre(f);
-      return `<tr${au?' style="background:#FFF3B0;"':''}><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;white-space:nowrap;">${f.date}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;"><span style="background:${au?'#B8860B':'#1B2A4A'};color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${au?'Autre':(f.prime||'\u2014')}</span></td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.proj||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.act||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.noF||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;font-weight:700;">${m?m.toFixed(2)+' $':'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${echapHtml(f.desc||'')}${au?`<div style="margin-top:4px;font-size:11px;color:#5c4a00;"><b>Hors fichier Maestro, à traiter à la main.</b><br>Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div>`:''}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;color:#888;font-size:11px;">${nb?nb+' fichier(s)':'\u2014'}</td></tr>`;
+      return `<tr${au?' style="background:#FFF3B0;"':''}><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;white-space:nowrap;">${f.date}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;"><span style="background:${au?'#B8860B':'#1B2A4A'};color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:2px;text-transform:uppercase;">${au?'Autre':(f.prime||'\u2014')}</span></td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.proj||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.act||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${f.noF||'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;font-weight:700;">${m?m.toFixed(2)+' $':'\u2014'}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;">${echapHtml(f.desc||'')}${au?`<div style="margin-top:4px;font-size:11px;color:#5c4a00;"><b>Hors fichier de paie, à traiter à la main.</b><br>Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div>`:''}</td><td style="padding:8px 12px;border-bottom:1px solid #e8ecf2;color:#888;font-size:11px;">${nb?nb+' fichier(s)':'\u2014'}</td></tr>`;
     }).join('');
     let sectHtml='';
     for(const f of factsAvec){
       const m=parseFloat(f.mont)||0,primeLbl=f.prime||'D\u00e9pense';
       for(const fi of (f.fichiers||[])){
-        sectHtml+=`<div class="pgx" style="padding:28px 36px;">${estAutre(f)?`<div style="background:#FFF3B0;border:2px solid #E8A020;border-radius:4px;padding:10px 14px;margin-bottom:14px;color:#5c4a00;"><div style="font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;">Autre — à traiter à la main</div><div style="font-size:12px;margin-top:3px;">Cette dépense n'est pas dans le fichier Maestro. Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div></div>`:''}<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
+        sectHtml+=`<div class="pgx" style="padding:28px 36px;">${estAutre(f)?`<div style="background:#FFF3B0;border:2px solid #E8A020;border-radius:4px;padding:10px 14px;margin-bottom:14px;color:#5c4a00;"><div style="font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;">Autre — à traiter à la main</div><div style="font-size:12px;margin-top:3px;">Cette dépense n'est pas dans le fichier de paie. Justification : ${echapHtml(String(f.justif||'').trim()||'(manquante)')}</div></div>`:''}<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid #1B2A4A;"><span style="background:#1B2A4A;color:#fff;font-size:11px;font-weight:800;padding:3px 12px;border-radius:2px;text-transform:uppercase;">${primeLbl}</span><span style="font-size:13px;font-weight:700;color:#1B2A4A;">${f.date}</span>${f.noF?`<span style="font-size:12px;color:#666;background:#f0f2f5;padding:2px 8px;border-radius:2px;">No&nbsp;${f.noF}</span>`:''}${m?`<span style="font-size:14px;font-weight:800;color:#1B2A4A;margin-left:auto;">${m.toFixed(2)}&nbsp;$</span>`:''}</div>${f.desc?`<p style="font-size:12px;color:#555;margin-bottom:14px;font-style:italic;">${f.desc}</p>`:''}<div style="font-size:11px;color:#aaa;margin-bottom:10px;">${fi.isPdfPage?`PDF : ${fi.pdfName}`:fi.name}</div><div class="imgbox"><img src="${srcPiece(fi)}"></div><div style="margin-top:14px;font-size:10px;color:#ccc;display:flex;justify-content:space-between;"><span>${pr} ${nm} \u2014 No&nbsp;${nu}</span><span>Semaine du ${semDeb} au ${semFin}</span></div></div>`;
       }
     }
     const htmlDoc=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Factures \u2014 ${pr} ${nm}</title><style>*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Segoe UI',Arial,sans-serif;color:#1B2A4A;font-size:14px;}@page{size:Letter;margin:0;}
@@ -4179,7 +4179,7 @@ function tutoEtapes(){
   const tel=!IS_ELECTRON;
   return [
     {ico:'👋',titre:'Bienvenue dans KiloHeure',html:`<p>Vous saisissez vos <b>heures</b>, vos <b>primes</b> et vos <b>factures</b> de la semaine.
-      Un seul bouton prépare ensuite le courriel à la paie, avec le fichier Excel pour Maestro et le PDF de vos factures.</p>
+      Un seul bouton prépare ensuite le courriel à la paie, avec le fichier Excel pour la paie et le PDF de vos factures.</p>
       <p>Ce petit guide prend une minute. Vous pourrez le revoir dans ⚙ Options &gt; Utilisateur.</p>`},
     {ico:'🪪',titre:'1. Identification',html:`<p>Remplissez votre <b>numéro d'employé</b>, votre <b>compagnie</b>, votre nom et votre <b>métier</b>,
       puis cliquez <b>Sauvegarder mon profil</b> : vous n'aurez plus à le refaire.</p>
@@ -4318,12 +4318,33 @@ async function importerKmDriversnote(){
   }
 }
 
-const PAIE_EMAILS={
-  'Gémitech électrotechnique':'paie@gemitech.com',
-  'Lignec construction':'paie@lignec.com',
-  'Transmag énergie':'paie@transmag.ca',
-  'Volta Energie':'paie@groupesge.ca',
-};
+// Adresse du service de paie : saisie par l'employé (Identification, profil
+// `empPaie`). Avant la 2.20.7, une table compagnie → adresse était écrite dans le
+// code; elle est retirée (aucune compagnie ni adresse dans une page publique).
+// Un employé qui n'a pas encore d'adresse se la fait demander une fois à l'envoi.
+const adressePaie=()=>String(gv('emp-paie')||'').trim();
+const courrielValide=a=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a);
+function majNotePaie(){
+  const el=document.getElementById('paie-note-adr');if(!el)return;
+  const a=adressePaie();
+  el.innerHTML=courrielValide(a)
+    ?`<div class="paie-email"><span>Service de paie</span><a href="mailto:${echapHtml(a)}">${echapHtml(a)}</a></div>`
+    :`<div class="paie-email"><span>Service de paie</span><em>Pas encore indiquée : elle vous sera demandée à l'envoi.</em></div>`;
+}
+async function demanderAdressePaie(){
+  let a=adressePaie();
+  if(courrielValide(a))return a;
+  const r=await dialogue('Courriel du service de paie',
+    `<p>À quelle adresse envoyer votre feuille de temps? Elle sera gardée (Identification) pour les prochaines fois.</p>
+     <input type="email" name="adr" inputmode="email" autofocus value="${echapHtml(a)}" placeholder="adresse@exemple.com" style="width:100%;margin-top:8px;">`,
+    [{texte:'Annuler',valeur:0},{texte:'Utiliser cette adresse',valeur:1,principal:true}]);
+  a=String((r.choix&&r.choix.adr)||'').trim();
+  if(!r.valeur||!courrielValide(a)){if(r.valeur)alert('Adresse courriel invalide.');return null;}
+  document.getElementById('emp-paie').value=a;
+  try{sauverProfilSilencieux();}catch(e){}
+  majNotePaie();autoSave();
+  return a;
+}
 // Registre PDF des KM (perso vs affaires)
 function construireHtmlKM(){
   if(!kmTrips.length)return null;
@@ -4388,7 +4409,7 @@ function majDocsEnvoi(){
   const nbF=facts.filter(f=>!f.isKm).length;
   const aKm=!!((rkActif()&&rkEntreesSemaine(weekKey()).length)||kmTrips.length);
   const cb=(cle,lbl,dispo,na)=>`<label><input type="checkbox" ${d[cle]?'checked':''} onchange="setDocEnvoi('${cle}',this.checked)"> ${lbl}${dispo?'':` <span class="docs-na">(${na})</span>`}</label>`;
-  el.innerHTML=`<b>Documents à joindre</b>${cb('heures','Heures (Excel Maestro)',true,'')}${cb('factures','PDF des factures',nbF>0,'aucune facture cette semaine')}${cb('km','Registre KM de la semaine',aKm,'aucun trajet cette semaine')}`;
+  el.innerHTML=`<b>Documents à joindre</b>${cb('heures','Heures (fichier Excel de paie)',true,'')}${cb('factures','PDF des factures',nbF>0,'aucune facture cette semaine')}${cb('km','Registre KM de la semaine',aKm,'aucun trajet cette semaine')}`;
 }
 // Registre manuel de la SEMAINE seulement (2.20, Nicolas : la paie n'a pas besoin de l'année)
 function rkCsvSemaine(wk){
@@ -4407,6 +4428,8 @@ async function preparerCourriel(){
   const de=dernierEnvoi();
   if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi? Les fichiers du premier envoi restent dans les archives.'))return;
   if(docs.heures&&!confirmerVerifs())return;
+  const dest=await demanderAdressePaie(); // saisie par l'employé (2.20.7)
+  if(!dest)return;
   const btn=document.getElementById('btn-courriel');
   const btnHtml=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
@@ -4439,7 +4462,6 @@ async function preparerCourriel(){
       const p2=ent.filter(e=>e.type==='perso').reduce((s,e)=>s+(parseFloat(e.km)||0),0);
       ligneRk=`\n\nRegistre de kilométrage de la semaine (ci-joint) :\n• Professionnel : ${p1.toFixed(1)} km\n• Personnel : ${p2.toFixed(1)} km`;
     }
-    const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
     const corps=`Bonjour,\n\nVeuillez trouver ci-joint ${docs.heures?'ma feuille de temps ainsi que les pièces justificatives':'mes documents'} pour la semaine du ${libSemaine()}.${pdfHtml?ligneFactures():''}${ligneKm}${ligneRk}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}`;
     const res=await window.kiloheureAPI.preparerCourriel({
@@ -4493,7 +4515,7 @@ function pdfDepuisImages(titre,pages){
   });
   toutes.forEach((p,i)=>{
     if(i>0)doc.addPage();
-    // Dépense « Autre » : bandeau jaune derrière le titre (hors fichier Maestro)
+    // Dépense « Autre » : bandeau jaune derrière le titre (hors fichier de paie)
     if(p.jaune){doc.setFillColor(255,243,176);doc.setDrawColor(232,160,32);doc.rect(M-6,M-6,L-2*M+12,p.lignes.length?44:22,'FD');}
     doc.setFontSize(9); doc.setTextColor(136,152,170);
     doc.text(titre,M,M-12);
@@ -4516,8 +4538,8 @@ async function pdfFacturesWeb(nom,sem){
   // 1re page: sommaire des dépenses (comme le PDF de l'ordinateur)
   const {jsPDF}=window.jspdf;
   liste.forEach(normaliserFacture);
-  // « Autre » : hors fichier Maestro, signalée (le sommaire jsPDF est du texte)
-  const lignes=liste.map(f=>`${f.date}   ${(estAutre(f)?'AUTRE':(f.prime||'Dépense')).padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}${estAutre(f)?'   [HORS MAESTRO — à traiter à la main. Justification : '+(String(f.justif||'').trim()||'manquante')+']':''}`);
+  // « Autre » : hors fichier de paie, signalée (le sommaire jsPDF est du texte)
+  const lignes=liste.map(f=>`${f.date}   ${(estAutre(f)?'AUTRE':(f.prime||'Dépense')).padEnd(6)}   ${(f.proj||'—')}   ${(parseFloat(f.mont)||0).toFixed(2)} $   ${f.noF?'Fact. '+f.noF+'  ':''}${f.desc||''}${estAutre(f)?'   [HORS FICHIER DE PAIE — à traiter à la main. Justification : '+(String(f.justif||'').trim()||'manquante')+']':''}`);
   const tot=liste.reduce((s,f)=>s+(parseFloat(f.mont)||0),0);
   const pages=[{titre:`Sommaire des dépenses — total ${tot.toFixed(2)} $`,sous:lignes.join('\n')}];
   for(const f of liste){
@@ -4527,7 +4549,7 @@ async function pdfFacturesWeb(nom,sem){
       const m=parseFloat(f.mont)||0;
       const au=estAutre(f);
       pages.push({titre:`${au?'AUTRE — À TRAITER À LA MAIN — ':(f.prime||'DÉPENSE')+' — '}${f.date} — ${m.toFixed(2)} $`,
-        sous:(au?'Hors fichier Maestro. Justification : '+(String(f.justif||'').trim()||'manquante')+' — ':'')+(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img,jaune:au});
+        sous:(au?'Hors fichier de paie. Justification : '+(String(f.justif||'').trim()||'manquante')+' — ':'')+(f.noF?'Fact. '+f.noF+' — ':'')+(f.desc||''),img,jaune:au});
     }
   }
   return pdfDepuisImages(`Pièces justificatives — ${nom} — ${sem}`,pages);
@@ -4563,6 +4585,8 @@ async function preparerCourrielWeb(){
   const de=dernierEnvoi();
   if(de&&!confirm('Cette semaine a déjà été envoyée à la paie le '+libEnvoi(de.ts)+'.\n\nPréparer un NOUVEL envoi?'))return;
   if(docs.heures&&!confirmerVerifs())return;
+  const dest=await demanderAdressePaie(); // saisie par l'employé (2.20.7)
+  if(!dest)return;
   const btn=document.getElementById('btn-courriel');
   const btnHtml=btn.innerHTML;
   btn.disabled=true;btn.innerHTML='<span class="exp-icon">⏳</span><span class="exp-txt"><span class="exp-lbl">Préparation en cours...</span></span>';
@@ -4584,7 +4608,6 @@ async function preparerCourrielWeb(){
       if(csvS)fichiers.push(new File(['﻿'+csvS],`Registre_KM_manuel_${nm}_${sem}.csv`,{type:'text/csv'}));
     }
     if(!fichiers.length){alert('Aucun document à joindre : les documents cochés sont vides pour cette semaine.');return;}
-    const dest=PAIE_EMAILS[cie]||'paie@groupesge.ca';
     const sujet=`Feuille de temps — ${pr} ${nm} — Semaine du ${libSemaine()}`;
     const corps=`Bonjour,\n\nVeuillez trouver ci-joint ma feuille de temps ainsi que les pièces justificatives pour la semaine du ${libSemaine()}.${ligneFactures()}\n\nMerci,\n${pr} ${nm}\nNo employé : ${gv('emp-num')}\n\nÀ envoyer à : ${dest}`;
     const telecharger=()=>{
@@ -4622,7 +4645,7 @@ async function preparerCourrielWeb(){
 // ── Vérifications avant l'envoi (6 déc 2026) ─────────────────────────────────
 // Des AVERTISSEMENTS, pas des blocages : la validation de l'export (projet,
 // type de dépense…) reste dans construireClasseur. Ici on attrape ce qui passe
-// l'import Maestro mais qui est probablement une erreur de saisie.
+// l'import dans le logiciel de paie mais qui est probablement une erreur de saisie.
 function minutesDe(hhmm){const[h,m]=String(hhmm).split(':').map(Number);return h*60+m;}
 function projetsDejaUtilises(){
   const vus=new Set(), wk=weekKey();
@@ -4645,16 +4668,16 @@ function verifsAvantEnvoi(){
     const tot=l.reduce((s,e)=>s+(hCalc(e.deb,e.fin)||0),0);
     if(tot>16)av.push(`${lib(j.key)} : ${tot.toFixed(2)} h dans la journée (plus de 16 h).`);
   });
-  // Activité qui ne va pas avec le projet : Maestro valide le couple projet +
+  // Activité qui ne va pas avec le projet : le logiciel de paie valide le couple projet +
   // activité. Un G#### sur un projet qui n'est pas un chantier (ADMIN…), ou une
   // activité administrative (7xxxx) sur un chantier, est presque toujours refusé.
   jours.forEach(j=>(entr[j.key]||[]).forEach(e=>{
     if(!hCalc(e.deb,e.fin))return;
     const p=normProj(e.proj),a=String(e.act||'');
     if(p&&a){
-      if(/^G\d/.test(a)&&!/^G\d/.test(p)&&!PROJ_ACT_UI[p])av.push(`${lib(j.key)} : activité ${a} sur le projet ${p}. Les activités G#### vont sur un chantier; Maestro risque de refuser la ligne.`);
-      else if(/^G\d/.test(p)&&/^\d/.test(a))av.push(`${lib(j.key)} : activité ${a} sur le chantier ${p}. Un chantier prend une activité G####; Maestro risque de refuser la ligne.`);
-      else {const d=actsMaestro(p);if(d&&!descsProjet(p)[a])av.push(`${lib(j.key)} : l'activité ${a} n'existe pas (ou est fermée) sur le projet ${p} dans Maestro; la ligne risque d'être refusée.`);}
+      if(/^G\d/.test(a)&&!/^G\d/.test(p)&&!PROJ_ACT_UI[p])av.push(`${lib(j.key)} : activité ${a} sur le projet ${p}. Les activités G#### vont sur un chantier; le logiciel de paie risque de refuser la ligne.`);
+      else if(/^G\d/.test(p)&&/^\d/.test(a))av.push(`${lib(j.key)} : activité ${a} sur le chantier ${p}. Un chantier prend une activité G####; le logiciel de paie risque de refuser la ligne.`);
+      else {const d=actsReleves(p);if(d&&!descsProjet(p)[a])av.push(`${lib(j.key)} : l'activité ${a} n'existe pas (ou est fermée) sur le projet ${p} dans le logiciel de paie; la ligne risque d'être refusée.`);}
     }
     // Quart de nuit du samedi : la portion après minuit est datée du dimanche,
     // qui ouvre la semaine SUIVANTE. Elle part dans ce fichier-ci (pas dans le
@@ -4663,10 +4686,10 @@ function verifsAvantEnvoi(){
     // G8101 (matériel et services) est une activité de dépense : sur une ligne
     // d'heures, elle part avec la prime ACHJB, ce qui n'a jamais été validé.
     if(e.prime)av.push(`${lib(j.key)} : des heures sur l'activité ${a} (${e.prime}). C'est une activité de dépense; pour un achat, faites plutôt une carte dans Factures.`);
-    if(String(e.com||'').length>255)av.push(`${lib(j.key)} : commentaire de ${String(e.com).length} caractères. Maestro en garde 255.`);
+    if(String(e.com||'').length>255)av.push(`${lib(j.key)} : commentaire de ${String(e.com).length} caractères. Le logiciel de paie en garde 255.`);
   }));
   facts.filter(f=>!f.isKm).forEach(f=>{
-    if(f.cat!=='autre'&&parseFloat(f.mont)&&commentaireFacture(f).length>255)av.push(`Dépense du ${f.date} : fournisseur + description + no font ${commentaireFacture(f).length} caractères. Maestro en garde 255.`);
+    if(f.cat!=='autre'&&parseFloat(f.mont)&&commentaireFacture(f).length>255)av.push(`Dépense du ${f.date} : fournisseur + description + no font ${commentaireFacture(f).length} caractères. Le logiciel de paie en garde 255.`);
     if(!(f.fichiers||[]).length)av.push(`Dépense du ${f.date}${f.four?' ('+f.four+')':''} de ${(parseFloat(f.mont)||0).toFixed(2)} $ : aucune photo de la facture.`);
   });
   // Projet G#### jamais vu dans les autres semaines : faute de frappe possible.
@@ -4711,16 +4734,16 @@ function buildRes(){
   });
   if(tl){const tr=document.createElement('tr');tr.innerHTML=`<td>${fmt(lundiSemaine())}</td><td>TELEC</td><td>${telRegion()}</td><td>87000</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td>Remboursement cellulaire</td>`;tb.appendChild(tr);}
   // Factures (2.15) : m\u00eames lignes que le Excel, montant \u00e0 la place des heures
-  factsMaestro().forEach(f=>{
+  factsReleves().forEach(f=>{
     const t=DEP_TYPES[f.cat];
     const tr=document.createElement('tr');
     tr.innerHTML=`<td>${f.date}</td><td>${echapHtml(t?t.prime:f.prime||'\u2014')}</td><td>${echapHtml(normProj(f.proj)||'\u2014')}</td><td>${echapHtml(t?t.act:f.act||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td>Prime</td><td>\u2014</td><td>${echapHtml(commentaireFacture(f))}</td>`;
     tb.appendChild(tr);
   });
-  // \u00ab Autre \u00bb : montr\u00e9es en jaune, mais elles ne sont pas dans le fichier Maestro
+  // \u00ab Autre \u00bb : montr\u00e9es en jaune, mais elles ne sont pas dans le fichier de paie
   factsAutres().forEach(f=>{
     const tr=document.createElement('tr');tr.style.background='#FFF3B0';tr.style.color='#5c4a00';
-    tr.innerHTML=`<td>${f.date}</td><td>AUTRE</td><td>${echapHtml(f.proj||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td colspan="2">Hors fichier Maestro</td><td>${echapHtml(String(f.justif||'').trim()||'\u26a0 justification manquante')}</td>`;
+    tr.innerHTML=`<td>${f.date}</td><td>AUTRE</td><td>${echapHtml(f.proj||'\u2014')}</td><td>\u2014</td><td>\u2014</td><td>\u2014</td><td><strong>${(parseFloat(f.mont)||0).toFixed(2)} $</strong></td><td colspan="2">Hors fichier de paie</td><td>${echapHtml(String(f.justif||'').trim()||'\u26a0 justification manquante')}</td>`;
     tb.appendChild(tr);
   });
   document.getElementById('rth').textContent=totH.toFixed(2)+' h';
@@ -4770,7 +4793,7 @@ function construireClasseur(){
     'Activité CSST','Activité DMSRB','Référence','Bon de travail','Commentaire'];
   const rows=[cols];
 
-  // Table correspondance Prime → Activité + Groupe (aide-mémoire Gémitech)
+  // Table correspondance Prime → Activité + Groupe (aide-mémoire de la paie)
   const PRIME_CFG={
     RPDEJ:{act:'G9131',grp:'RPDEJ'}, RPDIN:{act:'G9132',grp:'RPDIN'},
     RPSOU:{act:'G9133',grp:'RPSOU'}, RPJOU:{act:'G9133',grp:'RPJOU'},
@@ -4784,13 +4807,13 @@ function construireClasseur(){
   };
   const TAUX_MAP={'Simple':'A','Demi':'B','Double':'C','Machine':'M','Prime':'P','Banque':'Z'};
 
-  // Projets admin → activité obligatoire (aide-mémoire Gémitech)
+  // Projets admin → activité obligatoire (aide-mémoire de la paie)
   const PROJ_ACT_MAP={
     'PAIE':'70004','PAIEMTL':'70004','PAIESHERBR':'70004','PAIEAG':'70004',
     'FORMATION':'70005','FORMATIONMTL':'70005','FORMATIONSHERB':'70005','FORMATION SUBV.':'70005',
   };
 
-  // Premier projet G#### de la semaine (pour primes repas et KM Gémitech)
+  // Premier projet G#### de la semaine (pour primes repas et KM de compagnie)
   function premierProjetG(dayKey){
     const estG=e=>/^G\d/.test(normProj(e.proj));
     if(dayKey&&entr[dayKey]){
@@ -4807,17 +4830,17 @@ function construireClasseur(){
   // ── VALIDATION PRÉ-EXPORT ──
   const erreurs=[];
   // Identification : chaque ligne du Excel porte ces colonnes; vides ou mal
-  // formées, c'est tout le fichier que Maestro refuse (test de compatibilité,
-  // 6 déc 2026). Longueurs : dictionnaire de Maestro (bon de travail 10).
+  // formées, c'est tout le fichier que le logiciel de paie refuse (test de compatibilité,
+  // 6 déc 2026). Longueurs : dictionnaire du logiciel de paie (bon de travail 10).
   if(!ci)erreurs.push('Identification : choisissez votre compagnie');
   if(!/^\d+$/.test(nu))erreurs.push('Identification : le numéro d’employé ne doit contenir que des chiffres ('+(nu||'vide')+')');
   if(!metier||!METIERS.some(m=>m.code===metier))erreurs.push('Identification : choisissez votre métier');
-  if(bo.length>10)erreurs.push('Identification : le bon de travail a '+bo.length+' caractères (10 au maximum dans Maestro)');
+  if(bo.length>10)erreurs.push('Identification : le bon de travail a '+bo.length+' caractères (10 au maximum dans le logiciel de paie)');
   jours.forEach(j=>{
     (entr[j.key]||[]).forEach((e,idx)=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;
       if(!e.proj||!e.proj.trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : No projet manquant`);
-      // Espace et point permis : « FORMATION SUBV. » est un vrai projet Maestro
+      // Espace et point permis : « FORMATION SUBV. » est un vrai projet du logiciel de paie
       // (avant le 6 déc 2026, il bloquait l'export). 20 caractères au plus.
       else if(!/^[A-Z0-9][A-Z0-9 .\-]{0,19}$/.test(normProj(e.proj)))erreurs.push(`${j.lbl} — ligne ${idx+1} : code projet invalide (${e.proj})`);
       if(!e.act||!String(e.act).trim())erreurs.push(`${j.lbl} — ligne ${idx+1} : activité manquante`);
@@ -4860,7 +4883,7 @@ function construireClasseur(){
     if(!aDesHeures(j.key))return;
     (entr[j.key]||[]).forEach(e=>{
       const h=hCalc(e.deb,e.fin);if(!h)return;
-      // Fabrique une ligne Maestro pour une date et un nombre d'heures donnes
+      // Fabrique une ligne du logiciel de paie pour une date et un nombre d'heures donnes
       const faireLigne=(dateKey,heures,commentaire)=>{
         const r=new Array(26).fill('');
         r[0]=toDate(dateKey);
@@ -4901,7 +4924,7 @@ function construireClasseur(){
       r[0]=toDate(j.key); r[1]=ci; r[2]=nu; r[3]=nc;
       r[4]=ri.prime;
       r[6]=ri.proj;
-      // Sur projet admin (pas de G): activité 73150 Frais de repas (validé Maestro)
+      // Sur projet admin (pas de G): activité 73150 Frais de repas (validé à l'import)
       r[7]=ri.surAdmin?'73150':cfg.act;
       r[8]=cfg.grp;   // I Groupe (RPDEJ, RPDIN, RPSOU, L)
       r[10]=metier;
@@ -4925,14 +4948,14 @@ function construireClasseur(){
 
   // Factures et remboursements (2.15, accord de la comptabilité, 2 déc
   // 2026). Avant, ils partaient seulement par le PDF et la comptabilité les recopiait à la
-  // main dans Maestro (écran Heures), une ligne de prime par facture : c'est
+  // main dans le logiciel de paie (écran Heures), une ligne de prime par facture : c'est
   // exactement ce qu'on produit ici. Le PDF reste joint pour qu'il confirme.
   // Date = celle de la carte (date du reçu), montant en quantité (comme le
   // cellulaire), commentaire « Fournisseur - Description - #no ». Les cartes KM
   // n'y vont pas (traitées par le registre et le courriel).
   // Banque (col. 20) vide, comme toutes les lignes de prime validées.
   // Les cartes « Autre » n'y vont pas (PDF seulement, surlignées en jaune).
-  factsMaestro().forEach(f=>{
+  factsReleves().forEach(f=>{
     const t=DEP_TYPES[f.cat];
     const r=new Array(26).fill('');
     r[0]=toDate(f.date); r[1]=ci; r[2]=nu; r[3]=nc;
@@ -4977,7 +5000,7 @@ const SAVE_KEY='gemitech_brouillon';
 // Instantane complet de la saisie (profil + semaines + cellulaire)
 function instantane(){
   stockerSemCourante();
-  return JSON.stringify({ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),
+  return JSON.stringify({ts:Date.now(),empNum:gv('emp-num'),empCie:gv('emp-cie'),empPaie:String(gv('emp-paie')||'').trim(),
     empPrenom:gv('emp-prenom'),empNom:gv('emp-nom'),empGrp:gv('emp-grp'),empBon:gv('emp-bon'),empGV:gv('emp-gv'),
     offS,semaine:weekKey(),stp,sems,telec:document.getElementById('ttog').checked,telval:gv('tval')});
 }
@@ -5084,6 +5107,7 @@ function chargerSauvegarde(){
     const e=JSON.parse(raw);if(!e||!e.ts)return;
     // La saisie est reprise automatiquement: aucune question, aucune perte possible.
     document.getElementById('emp-num').value=e.empNum||'';document.getElementById('emp-cie').value=e.empCie||'';
+    if(e.empPaie)document.getElementById('emp-paie').value=e.empPaie;
     document.getElementById('emp-prenom').value=e.empPrenom||'';document.getElementById('emp-nom').value=e.empNom||'';
     document.getElementById('emp-grp').value=e.empGrp||'';document.getElementById('emp-bon').value=e.empBon||'';
     if(e.empGV)document.getElementById('emp-gv').value=e.empGV;
@@ -5223,8 +5247,8 @@ const LST={
   act:     {catalogue:activitesCommunesCatalogue, defaut:()=>activitesCommunesCatalogue().map(c=>c.code), toujours:ACT_TOUJOURS},
   // Activités dont les lignes affichent les boutons de perdiem (voir actPerdiem)
   perdiem: {catalogue:activitesCatalogue, defaut:()=>PERDIEM_DEFAUT.slice()},
-  facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_MAESTRO]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
-  facPrime:{catalogue:()=>PRIMES_MAESTRO, defaut:()=>PRIMES_MAESTRO.map(p=>p.code)},
+  facProj: {catalogue:()=>sansDoublon([...(listes().perso||[]),...PROJETS_FIXES,...PROJETS_CATALOGUE]), defaut:()=>PROJETS_FIXES.map(p=>p.code), projets:true},
+  facPrime:{catalogue:()=>PRIMES_CATALOGUE, defaut:()=>PRIMES_CATALOGUE.map(p=>p.code)},
   facAct:  {catalogue:()=>ACTIVITES_DEP, defaut:()=>ACTIVITES_DEP.map(a=>a.code)},
 };
 function lstChoix(type){
@@ -5249,7 +5273,7 @@ function lstConstruire(){
         <div class="mnu-lbl" style="margin:0;">${s.titre} <span id="lst-${t}-nb" class="lst-nb"></span></div>
         <div class="lst-actions"><button onclick="lstTout('${t}',true)">Tout</button><button onclick="lstTout('${t}',false)">Aucun</button><button onclick="lstDefaut('${t}')">Par défaut</button></div>
       </div>
-      ${t==='act'?`<div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans Maestro, le même code
+      ${t==='act'?`<div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans le logiciel de paie, le même code
         ne veut pas dire la même chose d'un projet à l'autre (G1401 = Préparation en chantier en installation, Transformateur de puissance en VPO).
         Les coches vont donc par <b>famille de projets</b> : décocher une activité la cache dans tous les projets de cette famille, et seulement là.
         Les projets non relevés (ADMIN, PAIE, G9999, anciens projets) offrent toutes les activités.</div>
@@ -5257,7 +5281,7 @@ function lstConstruire(){
       <input type="text" class="lst-filtre" id="lst-${t}-filtre" placeholder="Rechercher (ex. ${s.exemple})" oninput="lstRendre('${t}')">
       <div class="lst-liste" id="lst-${t}"></div>
       ${t==='act'?`<div class="lst-entete" style="margin-top:14px;">
-        <div class="mnu-lbl" style="margin:0;">Projets actuels (relevés dans Maestro) <span id="lst-fam-nb" class="lst-nb"></span></div>
+        <div class="mnu-lbl" style="margin:0;">Projets actuels (relevés dans le logiciel de paie) <span id="lst-fam-nb" class="lst-nb"></span></div>
         <div class="lst-actions"><button onclick="lstFamTout(null,true)">Tout</button><button onclick="lstFamTout(null,false)">Aucun</button><button onclick="lstFamDefaut()">Par défaut</button></div>
       </div>
       <input type="text" class="lst-filtre" id="lst-fam-filtre" placeholder="Rechercher (ex. Thermographie, G1405, G7195)" oninput="lstRendreFamilles()">
@@ -5268,9 +5292,9 @@ function lstConstruire(){
         <button class="btn bgh" onclick="lstAjouterActivite()">Ajouter</button>
       </div>
       <div class="mnu-lbl" style="margin:20px 0 4px;">Descriptions par projet <span id="lst-actproj-nb" class="lst-nb"></span></div>
-      <div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans Maestro, chaque projet a sa propre liste d'activités :
+      <div style="font-size:12px;color:var(--gris-mid);line-height:1.45;margin-bottom:6px;">Dans le logiciel de paie, chaque projet a sa propre liste d'activités :
         le même code peut vouloir dire autre chose (G1403 = Disjoncteur sur un projet, Ingénierie sur un autre).
-        La description inscrite ici remplace celle de la liste, pour ce projet seulement. Maestro reçoit toujours le code.</div>
+        La description inscrite ici remplace celle de la liste, pour ce projet seulement. Le logiciel de paie reçoit toujours le code.</div>
       <div class="lst-liste" id="lst-actproj"></div>
       <div class="lst-ajout">
         <input type="text" id="lst-ap-proj" placeholder="No projet (ex. G7361)" maxlength="20">
@@ -5441,7 +5465,7 @@ function lstAjouterProjet(type){
   const L=listes();
   L.perso=(L.perso||[]).filter(p=>p.code!==code);
   const desc=String(elL.value||'').trim();
-  const connu=PROJETS_MAESTRO.find(p=>p.code===code)||PROJETS_FIXES.find(p=>p.code===code);
+  const connu=PROJETS_CATALOGUE.find(p=>p.code===code)||PROJETS_FIXES.find(p=>p.code===code);
   L.perso.unshift({code,lbl:desc?code+' — '+desc:(connu?connu.lbl:code)});
   const choix=lstChoix(type);choix.add(code);
   L[type]=[...choix];
@@ -5454,13 +5478,13 @@ function lstAjouterProjet(type){
 function lstRetirerPerso(code){
   const L=listes();
   L.perso=(L.perso||[]).filter(p=>p.code!==code);
-  const officiel=c=>PROJETS_MAESTRO.some(p=>p.code===c)||PROJETS_FIXES.some(p=>p.code===c);
+  const officiel=c=>PROJETS_CATALOGUE.some(p=>p.code===c)||PROJETS_FIXES.some(p=>p.code===c);
   ['proj','facProj'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code||officiel(c));});
   sauverListes();lstRendre('proj');lstRendre('facProj');
   lstAppliquer();
 }
 // Activité ajoutée à la main: offerte dans les lignes d'heures (et cochable
-// dans « Activités donnant droit au perdiem »). Maestro valide le code à
+// dans « Activités donnant droit au perdiem »). Le logiciel de paie valide le code à
 // l'import: l'application ne connaît pas la liste complète des activités.
 function lstAjouterActivite(){
   const elC=document.getElementById('lst-act-ajout-code'),elL=document.getElementById('lst-act-ajout-lbl');
@@ -5472,7 +5496,7 @@ function lstAjouterActivite(){
   const L=listes();
   // Un code déjà connu avec une AUTRE description devient un alias (ex. G1403
   // « Étude court-circuit » à côté de G1403 « Analyse d'huile ») : les deux
-  // s'affichent, Maestro reçoit le même code. Même code + même description :
+  // s'affichent, le logiciel de paie reçoit le même code. Même code + même description :
   // rien de nouveau, on le coche seulement.
   const memeLibelle=CODES.some(c=>c.act===code&&c.label===lbl);
   if(!connu||!memeLibelle){
@@ -5490,7 +5514,7 @@ function lstAjouterActivite(){
 function lstRetirerActivite(code,lbl){
   const L=listes();
   L.actPerso=(L.actPerso||[]).filter(a=>!(a.code===code&&(!lbl||a.lbl===lbl)));
-  // Le code reste coché s'il est encore offert ailleurs (activité Maestro ou autre alias)
+  // Le code reste coché s'il est encore offert ailleurs (activité du logiciel de paie ou autre alias)
   const encore=CODES.some((c,i)=>c.act===code&&i<CODES_BASE)||(L.actPerso||[]).some(a=>a.code===code);
   if(!encore)['act','perdiem'].forEach(t=>{if(L[t])L[t]=L[t].filter(c=>c!==code);});
   sauverListes();lstRendre('act');lstRendre('perdiem');
@@ -5660,7 +5684,7 @@ function fusionnerSauvegarde(localStore,doc,choix){
   });
   bl.sems=sems_;
   // Champs du profil vides ici: repris du fichier
-  ['empNum','empCie','empPrenom','empNom','empGrp','empBon','empGV'].forEach(c=>{if(!bl[c]&&bf[c])bl[c]=bf[c];});
+  ['empNum','empCie','empPaie','empPrenom','empNom','empGrp','empBon','empGV'].forEach(c=>{if(!bl[c]&&bf[c])bl[c]=bf[c];});
   if(!bl.ts)bl.ts=Date.now();
   store.gemitech_brouillon=JSON.stringify(bl);
   // Réglages et clés absents ici: repris du fichier (jamais les copies internes)
@@ -5868,7 +5892,8 @@ function mnuRefresh(){
   if(p.empPrenom||p.empNom||p.empNum){
     ui.innerHTML=`<strong>${p.empPrenom||''} ${p.empNom||''}</strong><br>
       No employé : ${p.empNum||'—'}<br>
-      Compagnie : ${p.empCie||'—'}<br>
+      Compagnie : ${echapHtml(p.empCie||'—')}<br>
+      Courriel de la paie : ${echapHtml(p.empPaie||'—')}<br>
       Métier : ${p.empGrp||'—'}${p.empBon?'<br>Bon de travail : '+p.empBon:''}${p.empGV?'<br>Véhicule : '+p.empGV:''}`;
   } else {
     ui.innerHTML='<span class="mnu-vide">Aucun profil enregistré. Remplissez l\'étape 1 puis cliquez « Sauvegarder mon profil ».</span>';
@@ -6024,7 +6049,7 @@ const TAUX_IMPORT={A:'Simple',B:'Demi',C:'Double'};
 const REPAS_IMPORT={RPDEJ:'dej',RPDIN:'din',RPSOU:'sou',RPJOU:'jou',PELOI:'peloi'};
 const dimancheDe=k=>{const[y,m,d]=k.split('-').map(Number);const x=new Date(y,m-1,d);x.setDate(d-x.getDay());return fmt(x);};
 const hhmm=min=>p2(Math.floor(min/60)%24)+':'+p2(Math.round(min%60));
-// Lignes d'un fichier KiloHeure_*.xlsx envoyé (format Maestro, 26 colonnes)
+// Lignes d'un fichier KiloHeure_*.xlsx envoyé (format du logiciel de paie, 26 colonnes)
 function lireExcelEnvoye(buf){
   const wb=XLSX.read(buf,{type:'array',cellDates:true});
   const r=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''});
@@ -6544,7 +6569,7 @@ function htmlBordMois(s,an,moisMax){
 }
 
 // ══ VÉRIFICATION DE MISE À JOUR ══════════════════════════════════════════════
-const APP_VERSION='2.20.6-beta';
+const APP_VERSION='2.20.7-beta';
 const UPDATE_URL='https://lac-gab.github.io/kiloheure/version.json';
 const DOWNLOAD_URL='https://github.com/lac-Gab/kiloheure/releases/latest';
 function verifierMAJ(){
@@ -6656,6 +6681,7 @@ window.addEventListener('load',async()=>{
   rSem();
   initTS();
   chargerProfil();
+  majNotePaie();
   setTimeout(()=>{
     chargerSauvegarde();
     migrerPieces().catch(()=>{});
